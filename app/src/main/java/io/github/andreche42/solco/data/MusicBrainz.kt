@@ -113,10 +113,10 @@ class MusicBrainz(
 
     private suspend fun fetch(url: HttpUrl): String = turn.withLock {
         repeat(ATTEMPTS) { attempt ->
-            delay(lastRequest + pauseMs * (attempt + 1) - now())
+            delay(lastRequest + pauseMs * (attempt + 2) / 2 - now())
             val answer = withContext(Dispatchers.IO) {
                 http.newCall(Request.Builder().url(url).header("User-Agent", USER_AGENT).build()).execute().use {
-                    // 503 means too many requests, ours or everybody's.
+                    // 503 means too many requests: often everybody's, not ours, so it's worth insisting.
                     if (it.code == 503) null
                     else if (it.isSuccessful) it.body.string()
                     else throw IOException("MusicBrainz answered ${it.code}")
@@ -133,7 +133,7 @@ class MusicBrainz(
     companion object {
         /** MusicBrainz blocks apps that don't say who they are. */
         const val USER_AGENT = "Solco/${BuildConfig.VERSION_NAME} ( https://github.com/andreche42/solco )"
-        private const val ATTEMPTS = 3
+        private const val ATTEMPTS = 7
 
         fun formatOf(name: String?): Format? = when {
             name == null -> null

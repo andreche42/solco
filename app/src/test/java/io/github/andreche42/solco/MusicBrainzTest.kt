@@ -93,7 +93,7 @@ class MusicBrainzTest {
     @Test fun waitsWhenTheArchiveIsBusy() {
         answer("", 503)
         assertTrue(find(release("r1", "g1", "CD")) is Match.One)
-        repeat(3) { answer("", 503) }
+        repeat(7) { answer("", 503) }
         assertThrows(IOException::class.java) { runBlocking { archive.byBarcode("5099902987613") } }
     }
 
