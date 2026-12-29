@@ -39,8 +39,15 @@ def find(text, seconds=20):
                 return (left + right) // 2, (top + bottom) // 2
         time.sleep(1)
     shoot('failed')
-    print(adb('logcat', '-d', '-t', '200', '*:W'))
+    print('On the screen:', [node.get('text') or node.get('content-desc') for node in nodes()])
+    print('In front:', *re.findall(r'(?:topResumedActivity|mCurrentFocus)=.*', adb('shell', 'dumpsys', 'activity', 'activities') + adb('shell', 'dumpsys', 'window')))
+    print(own_log()[-6000:])
     sys.exit(f'Not on the screen: {text}')
+
+
+def own_log():
+    lines = adb('logcat', '-d').splitlines()
+    return '\n'.join(line for line in lines if re.search(r'AndroidRuntime|Solco|andreche42|ANR in|CameraX', line))
 
 
 def tap(text, seconds=20):
@@ -60,7 +67,7 @@ def look_up(code, answer):
 
 print(adb('install', '-r', apk))
 adb('logcat', '-c')
-adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+print(adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity'))
 find('Your collection', 60)
 time.sleep(2)
 shoot('1-empty')
@@ -115,7 +122,6 @@ find('2 discs')
 tap('Undo')
 find('3 discs')
 
-log = adb('logcat', '-d')
-if 'FATAL EXCEPTION' in log:
-    sys.exit(log[log.index('FATAL EXCEPTION') - 200:][:4000])
+if 'FATAL EXCEPTION' in own_log():
+    sys.exit(own_log())
 print('All good')

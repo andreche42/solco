@@ -1,6 +1,7 @@
 package io.github.andreche42.solco.ui
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.andreche42.solco.data.Album
@@ -37,11 +38,15 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
 
     private var handled: String? = null
     private var seen: String? = null
+    private var seenAt = 0L
     private var work: Job? = null
 
     /** Called for every picture with a barcode in it. */
     fun onSeen(raw: String) {
         val code = Barcode.clean(raw) ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (now - seenAt > AWAY_MS) handled = null // taken away and brought back: it's meant
+        seenAt = now
         val twice = code == seen // a misread rarely repeats itself
         seen = code
         val busy = state.value is Scan.Looking || state.value is Scan.Choose
@@ -92,9 +97,13 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
         reset()
     }
 
-    /** Back to waiting. The code just handled is ignored until another one is seen, as it's still in front of the camera. */
+    /** Back to waiting. The code just handled is ignored while it stays in front of the camera. */
     fun reset() {
         work?.cancel()
         mutableState.value = Scan.Ready
+    }
+
+    private companion object {
+        const val AWAY_MS = 1500L
     }
 }

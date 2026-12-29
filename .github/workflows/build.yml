@@ -1,7 +1,7 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     # The website and the texts change nothing in the app.
     paths-ignore: ['docs/**', '*.md']
   pull_request:
