@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solco: la tua collezione di vinili e CD</title>
+<meta name="description" content="Inquadra il codice a barre: Solco riconosce il disco, capisce se è un vinile o un CD e lo mette sul tuo scaffale. App Android.">
+<link rel="canonical" href="https://andreche42.github.io/solco/">
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FFE9E1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A110F" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solco">
+<meta property="og:description" content="La tua collezione di vinili e CD, un codice a barre alla volta.">
+<meta property="og:url" content="https://andreche42.github.io/solco/">
+<meta property="og:image" content="https://andreche42.github.io/solco/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Before anything is drawn, so that the page never shows in the wrong language first.
+  (() => {
+    let saved = null
+    try { saved = localStorage.getItem('language') } catch {}
+    const language = saved || ((navigator.language || 'it').startsWith('it') ? 'it' : 'en')
+    document.documentElement.lang = document.documentElement.dataset.lang = language
+  })()
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#top"><img src="images/logo.svg" alt="" width="40" height="40">Solco</a>
+  <nav>
+    <button id="language" type="button"><span lang="it" aria-label="Switch to English">EN</span><span lang="en" aria-label="Passa all'italiano">IT</span></button>
+    <a class="pill" href="https://github.com/andreche42/solco">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="words">
+      <h1><span lang="it">Metti su<br>un disco.</span><span lang="en">Put a<br>record on.</span></h1>
+      <p class="lead">
+        <span lang="it">Inquadra il codice a barre: Solco riconosce l'album, capisce da solo se è un vinile o un CD e lo mette sul tuo scaffale.</span>
+        <span lang="en">Point your phone at the barcode: Solco recognizes the album, tells a vinyl from a CD, and puts it on your shelf.</span>
+      </p>
+      <p class="soon">
+        <span lang="it">App per Android 8 e successivi. In arrivo.</span>
+        <span lang="en">For Android 8 and later. Coming soon.</span>
+      </p>
+      <a class="button" href="https://github.com/andreche42/solco#readme"><span lang="it">Seguila su GitHub</span><span lang="en">Follow it on GitHub</span></a>
+    </div>
+
+    <div class="player">
+      <div class="deck" id="deck">
+        <div class="platter"></div>
+        <div class="disc" id="disc"><div class="face" id="face"></div><div class="light"></div></div>
+        <svg class="arm" viewBox="0 0 1280 1000" aria-hidden="true">
+          <circle class="base" cx="1130" cy="170" r="105"/>
+          <g id="arm">
+            <rect class="metal" x="1015" y="138" width="85" height="64" rx="18"/>
+            <path class="shaft" d="M1080 170H1730"/>
+            <rect class="head" x="1705" y="142" width="105" height="56" rx="16"/>
+          </g>
+          <circle class="metal" cx="1130" cy="170" r="45"/><circle class="screw" cx="1130" cy="170" r="18"/>
+        </svg>
+        <output class="display" id="display">01</output>
+        <button class="play" id="play" type="button"></button>
+      </div>
+      <div class="now">
+        <div><strong id="title"></strong><span id="artist"></span></div>
+        <span class="badge" id="badge"></span>
+      </div>
+      <ol class="tracks" id="tracks"></ol>
+      <div class="crate" id="crate"></div>
+      <p class="hint">
+        <span lang="it">Scegli un disco, poi tocca una traccia: la puntina va dritta al suo solco.</span>
+        <span lang="en">Pick a disc, then tap a track: the needle goes straight to its groove.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="phone"><img data-shot="scan-added" alt="" width="720" height="1510" loading="lazy"></div>
+    <div>
+      <h2><span lang="it">Un bip, ed è in collezione</span><span lang="en">One beep and it's yours</span></h2>
+      <p>
+        <span lang="it">Non devi scegliere né scrivere niente. Copertina, tracce, anno ed etichetta arrivano da sole, e puoi già passare al disco dopo.</span>
+        <span lang="en">Nothing to pick, nothing to type. Cover, tracks, year and label arrive on their own, and you can already move on to the next disc.</span>
+      </p>
+      <p>
+        <span lang="it">I vinili più vecchi non hanno il codice a barre? Li trovi per nome. E se un disco ce l'hai già, Solco te lo dice.</span>
+        <span lang="en">Older records with no barcode? Find them by name. And if you already own a disc, Solco tells you.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="feature reverse">
+    <div class="phone"><img data-shot="vinyl" alt="" width="720" height="1510" loading="lazy"></div>
+    <div>
+      <h2><span lang="it">Lato A, lato B</span><span lang="en">Side A, side B</span></h2>
+      <p>
+        <span lang="it">I solchi seguono la durata vera delle tracce. Cambi lato e il vinile si gira. I CD hanno la loro stampa, i riflessi e un display con il numero del brano.</span>
+        <span lang="en">The grooves follow the real length of the tracks. Switch sides and the record flips over. CDs have their print, their reflections and a display with the track number.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="phone"><img data-shot="home" alt="" width="720" height="1510" loading="lazy"></div>
+    <div>
+      <h2><span lang="it">Uno scaffale con i tuoi colori</span><span lang="en">A shelf in your colors</span></h2>
+      <p>
+        <span lang="it">I dischi spuntano dalle copertine, neri o argentati. I colori dell'app sono quelli del tuo sfondo, in chiaro e in scuro, grazie a Material You.</span>
+        <span lang="en">Discs peek out of their sleeves, black or silver. The app takes its colors from your wallpaper, in light and dark, with Material You.</span>
+      </p>
+      <p>
+        <span lang="it">Filtra, cerca e ordina. Funziona anche senza connessione.</span>
+        <span lang="en">Filter, search and sort. It works without a connection too.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="privacy">
+    <h2><span lang="it">La collezione resta tua</span><span lang="en">Your collection stays yours</span></h2>
+    <p>
+      <span lang="it">Niente account e niente pubblicità. I dischi stanno sul telefono e nel suo backup Android. Solco manda in rete solo i codici e i nomi che cerchi, a <a href="https://musicbrainz.org">MusicBrainz</a> e al <a href="https://coverartarchive.org">Cover Art Archive</a>. Il lettore di codici è ML Kit di Google, che lavora sul telefono e può mandare a Google statistiche d'uso.</span>
+      <span lang="en">No accounts and no ads. Your discs are kept on the phone and in its Android backup. Solco sends out only the codes and names you look up, to <a href="https://musicbrainz.org">MusicBrainz</a> and the <a href="https://coverartarchive.org">Cover Art Archive</a>. The barcode reader is Google's ML Kit, which works on the phone and may send Google usage statistics.</span>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <span lang="it">Gli album in questa pagina sono inventati, copertine comprese.</span>
+  <span lang="en">The albums on this page are invented, covers included.</span>
+  <a href="https://github.com/andreche42/solco"><span lang="it">Codice sorgente</span><span lang="en">Source code</span></a>
+</footer>
+<script src="player.js"></script>
+</body>
+</html>
