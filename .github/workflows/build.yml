@@ -72,11 +72,42 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
           script: python3 scripts/phone.py Solco.apk phone
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: phone, path: phone, if-no-files-found: ignore }
+
+  camera:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: Solco-apk }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Film the barcodes
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+          python3 scripts/camera.py video /tmp/barcodes.mp4
+      - name: Hold real barcodes in front of an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back videofile:/tmp/barcodes.mp4 -camera-front emulated
+          script: python3 scripts/camera.py Solco.apk camera
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: camera, path: camera, if-no-files-found: ignore }
 
   play-protect:
     needs: build
@@ -106,7 +137,7 @@ jobs:
   # Only when a person presses "Run workflow" on the Actions page: it prepares a draft release, which that person
   # then publishes. Phones hear of it from there. Without the signing key they couldn't update, so none is made.
   release:
-    needs: [build, phone, play-protect]
+    needs: [build, phone, camera, play-protect]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
     runs-on: ubuntu-latest
     permissions:
