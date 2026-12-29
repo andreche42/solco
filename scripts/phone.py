@@ -41,13 +41,13 @@ def find(text, seconds=20):
     shoot('failed')
     print('On the screen:', [node.get('text') or node.get('content-desc') for node in nodes()])
     print('In front:', *re.findall(r'(?:topResumedActivity|mCurrentFocus)=.*', adb('shell', 'dumpsys', 'activity', 'activities') + adb('shell', 'dumpsys', 'window')))
-    print(own_log()[-6000:])
+    print(own_log()[-9000:])
     sys.exit(f'Not on the screen: {text}')
 
 
 def own_log():
     lines = adb('logcat', '-d').splitlines()
-    return '\n'.join(line for line in lines if re.search(r'AndroidRuntime|Solco|andreche42|ANR in|CameraX', line))
+    return '\n'.join(line for line in lines if re.search(r' [EW] AndroidRuntime|Solco|ANR in|CameraX', line))
 
 
 def tap(text, seconds=20):
@@ -68,14 +68,14 @@ def look_up(code, answer):
 print(adb('install', '-r', apk))
 adb('logcat', '-c')
 print(adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity'))
-find('Your collection', 60)
+find('Your collection', 120)  # a phone that has just started is slow
 time.sleep(2)
 shoot('1-empty')
 
 tap('Scan')
-find('Solco needs the camera')
-adb('shell', 'pm', 'grant', APP, 'android.permission.CAMERA')
-adb('shell', 'am', 'start', '-n', f'{APP}/.MainActivity')
+tap('Allow the camera')
+tap('While using the app')
+find('Frame the barcode on the back')
 time.sleep(4)
 shoot('2-camera')
 

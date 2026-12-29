@@ -2,6 +2,7 @@ package io.github.andreche42.solco.ui
 
 import android.app.Application
 import android.os.SystemClock
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.andreche42.solco.data.Album
@@ -86,7 +87,8 @@ class ScanModel(app: Application) : AndroidViewModel(app) {
         work = viewModelScope.launch {
             mutableState.value = try {
                 action()
-            } catch (_: IOException) {
+            } catch (e: IOException) {
+                Log.w("Solco", "Can't look up $code", e)
                 Scan.Offline(code, retry)
             }
         }
