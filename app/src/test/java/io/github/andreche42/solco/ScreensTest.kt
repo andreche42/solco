@@ -1,17 +1,23 @@
 package io.github.andreche42.solco
 
 import android.app.Application
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -21,12 +27,15 @@ import io.github.andreche42.solco.data.Disc
 import io.github.andreche42.solco.data.Format
 import io.github.andreche42.solco.data.Found
 import io.github.andreche42.solco.data.Track
+import io.github.andreche42.solco.data.grooves
+import io.github.andreche42.solco.data.sides
 import io.github.andreche42.solco.ui.DiscContent
 import io.github.andreche42.solco.ui.HomeContent
 import io.github.andreche42.solco.ui.Scan
 import io.github.andreche42.solco.ui.ScanContent
 import io.github.andreche42.solco.ui.SettingsScreen
 import io.github.andreche42.solco.ui.SolcoTheme
+import io.github.andreche42.solco.ui.Turntable
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
@@ -36,6 +45,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+private const val ENGLISH = "en-w411dp-h891dp-420dpi"
+private const val ENGLISH_NIGHT = "en-w411dp-h891dp-night-420dpi"
 
 /**
  * Draws the real screens with an invented collection, for the README, the website and whoever reviews a change.
@@ -112,16 +124,55 @@ class ScreensTest {
         compose.onNodeWithText("Mareggiata").performClick()
         compose.mainClock.advanceTimeBy(2000)
     }
-    @Test fun cd() = disc(
-        "cd",
-        Album(discs[1], album.tracks.mapIndexed { i, it -> it.copy(number = "${i + 1}") }),
-    )
+    private val cdAlbum = Album(discs[1], album.tracks.mapIndexed { i, it -> it.copy(number = "${i + 1}") })
+    @Test fun cd() = disc("cd", cdAlbum)
+    // For the README in English.
+    @Test @Config(qualifiers = ENGLISH) fun englishHome() = home("en/home")
+    @Test @Config(qualifiers = ENGLISH) fun englishVinyl() = disc("en/vinyl", album)
+    @Test @Config(qualifiers = ENGLISH) fun englishCd() = disc("en/cd", cdAlbum)
+    @Test @Config(qualifiers = ENGLISH) fun englishScan() = scan("en/scan-added", Scan.Added(discs[2]))
+    @Test @Config(qualifiers = ENGLISH_NIGHT) fun englishDark() = disc("en/vinyl-dark", album)
+
+    /** One turn of the record, for the animation at the top of the README. */
+    @Test fun turning() {
+        compose.setContent {
+            SolcoTheme {
+                Box(Modifier.width(360.dp)) {
+                    Turntable(Format.VINYL, covers(album.disc), 0, album.sides()[0].grooves(), 1, "A2", true, {})
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(4000)
+        repeat(56) {
+            compose.onRoot().captureRoboImage("build/shots/turn/%02d.png".format(it))
+            compose.mainClock.advanceTimeBy(32)
+        }
+    }
+
     @Test fun discWithoutTracks() = disc("no-tracks", Album(Disc(id = 1, title = "Provino", artist = "", format = Format.VINYL), emptyList()))
 
-    private fun scan(name: String, state: Scan, allowed: Boolean = true) = shoot(name) {
-        ScanContent(
-            state, allowed, false, {}, covers, { cover(it.releaseId) }, {}, {}, {}, {}, {}, { _, _, _ -> }, {}, {},
-        ) { Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF6B5A4E), Color(0xFF2E2622))))) }
+    private fun scan(name: String, state: Scan, allowed: Boolean = true) = shoot(name) { Scanner(state, allowed) }
+
+    @Composable private fun Scanner(state: Scan, allowed: Boolean) = ScanContent(
+        state, allowed, false, {}, covers, { cover(it.releaseId) }, {}, {}, {}, {}, {}, { _, _, _ -> }, {}, {},
+    ) { BackOfASleeve() }
+
+    /** Stands for the camera: the back of a sleeve, with its barcode in the frame. */
+    @Composable private fun BackOfASleeve() = Canvas(Modifier.fillMaxSize().background(Color(0xFF8A7466))) {
+        rotate(-4f) {
+            drawRect(Brush.verticalGradient(listOf(Color(0xFFEBDCC3), Color(0xFFCDB595))), Offset(-size.width * .1f, size.height * .05f), Size(size.width * 1.2f, size.height * .8f))
+            repeat(9) {
+                drawRect(Color(0xFF6B5444), Offset(size.width * .1f, size.height * (.12f + .02f * it)), Size(size.width * (.25f + (it * 37 % 20) / 100f), size.height * .006f))
+            }
+            val box = Offset(size.width * .24f, size.height * .285f)
+            drawRect(Color.White, box, Size(size.width * .52f, size.height * .145f))
+            var x = box.x + size.width * .04f
+            "3211123121132112311213112321121311223111".forEachIndexed { i, c ->
+                val w = (c - '0') * size.width * .0062f
+                if (i % 2 == 0) drawRect(Color(0xFF1A1A1A), Offset(x, box.y + size.height * .014f), Size(w, size.height * .115f))
+                x += w
+            }
+        }
     }
 
     @Test fun scanReady() = scan("scan", Scan.Ready)

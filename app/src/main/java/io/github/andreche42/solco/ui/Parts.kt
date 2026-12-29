@@ -49,7 +49,7 @@ fun BackBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() 
 
 /** Says at a glance whether something is a record or a CD. */
 @Composable
-fun FormatBadge(format: Format, name: String? = null, modifier: Modifier = Modifier) {
+fun FormatBadge(format: Format, name: String?, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val vinyl = format == Format.VINYL
     Surface(

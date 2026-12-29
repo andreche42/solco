@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="28" viewBox="0 0 158 28" role="img" aria-label="Languages: EN · IT">
+<clipPath id="r"><rect width="158" height="28" rx="14"/></clipPath>
+<g clip-path="url(#r)"><rect width="88" height="28" fill="#2B1712"/><rect x="88" width="70" height="28" fill="#FFDBCF"/></g>
+<g font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+<text x="45.0" y="18.5" fill="#FFDBCF">Languages</text><text x="122.0" y="18.5" fill="#380D00">EN · IT</text></g>
+</svg>

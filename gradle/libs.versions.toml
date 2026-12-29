@@ -1,23 +1,23 @@
 [versions]
-agp = "8.13.2"
-kotlin = "2.2.21"
-ksp = "2.2.21-2.0.4"
-composeBom = "2025.12.00"
-activity = "1.12.1"
-core = "1.17.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+ksp = "2.3.16"
+composeBom = "2026.12.00"
+activity = "1.13.1"
+core = "1.20.0"
 splashscreen = "1.2.0"
-lifecycle = "2.10.0"
-navigation = "2.9.6"
-room = "2.8.4"
-camera = "1.5.2"
+lifecycle = "2.11.1"
+navigation = "2.10.2"
+room = "2.8.5"
+camera = "1.7.0"
 mlkitBarcode = "17.3.0"
-coil = "3.3.0"
-okhttp = "5.3.2"
-serialization = "1.9.0"
-coroutines = "1.10.2"
+coil = "3.7.0"
+okhttp = "5.5.1"
+serialization = "1.13.0"
+coroutines = "1.11.0"
 junit = "4.13.2"
-robolectric = "4.16"
-roborazzi = "1.52.0"
+robolectric = "4.18.1"
+roborazzi = "1.84.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -51,7 +51,6 @@ roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

@@ -65,7 +65,6 @@
     <string name="year">Year</string>
     <string name="save">Add to collection</string>
 
-    <string name="tracks">Tracks</string>
     <string name="no_tracks">There is no track list for this disc.</string>
     <string name="side">Side %1$s</string>
     <string name="disc_number">Disc %1$d</string>
