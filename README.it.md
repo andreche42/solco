@@ -10,7 +10,7 @@
 [![Material You](docs/images/badges/material.svg)](#-cosa-fa)
 [![Dati di MusicBrainz](docs/images/badges/dati.svg)](https://musicbrainz.org)
 
-[English](README.md) · **Italiano**
+**[Sito](https://andreche42.github.io/solco/)** · [English](README.md) · **Italiano**
 
 </div>
 
