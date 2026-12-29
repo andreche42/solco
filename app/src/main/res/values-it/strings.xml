@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Indietro</string>
+    <string name="cancel">Annulla</string>
+    <string name="retry">Riprova</string>
+    <string name="undo">Annulla</string>
+    <string name="vinyl">Vinile</string>
+    <string name="cd">CD</string>
+    <string name="unknown_artist">Artista sconosciuto</string>
+
+    <string name="collection">La tua collezione</string>
+    <plurals name="discs">
+        <item quantity="one">%d disco</item>
+        <item quantity="many">%d dischi</item>
+        <item quantity="other">%d dischi</item>
+    </plurals>
+    <string name="filter_all">Tutti</string>
+    <string name="filter_vinyl">Vinili</string>
+    <string name="filter_cd">CD</string>
+    <string name="sort">Ordina per</string>
+    <string name="sort_added">Ultimi aggiunti</string>
+    <string name="sort_artist">Artista</string>
+    <string name="sort_title">Titolo</string>
+    <string name="sort_year">Anno</string>
+    <string name="find">Cerca nella collezione</string>
+    <string name="clear">Cancella</string>
+    <string name="find_nothing">Qui non c\'è niente</string>
+    <string name="find_nothing_detail">Nessun disco della collezione corrisponde.</string>
+    <string name="empty_title">Riempi il primo scaffale</string>
+    <string name="empty_detail">Inquadra il codice a barre di un vinile o di un CD. Solco capisce da solo qual è.</string>
+    <string name="scan">Scansiona</string>
+    <string name="by_name">Cerca per nome</string>
+    <string name="settings">Impostazioni</string>
+    <string name="removed">%1$s rimosso</string>
+
+    <string name="scan_hint">Inquadra il codice a barre sul retro</string>
+    <string name="torch">Torcia</string>
+    <string name="type_code">Scrivi il codice</string>
+    <string name="type_code_detail">Le cifre stampate sotto le barre.</string>
+    <string name="wrong_code">Queste cifre non sono un codice a barre. Ricontrollale.</string>
+    <string name="look_up">Cerca</string>
+    <string name="camera_title">A Solco serve la fotocamera</string>
+    <string name="camera_detail">Legge solo i codici a barre. Le immagini non vengono mai salvate né inviate.</string>
+    <string name="camera_allow">Consenti la fotocamera</string>
+    <string name="looking_up">Cerco l\'album…</string>
+    <string name="added_vinyl">Vinile aggiunto</string>
+    <string name="added_cd">CD aggiunto</string>
+    <string name="already_vinyl">Hai già questo vinile</string>
+    <string name="already_cd">Hai già questo CD</string>
+    <string name="open">Apri</string>
+    <string name="scan_next">Puoi già scansionare il prossimo.</string>
+    <string name="choose_title">Qual è il tuo?</string>
+    <string name="choose_detail">Più edizioni usano questo codice a barre.</string>
+    <string name="not_found_title">Questo codice non è nell\'archivio</string>
+    <string name="not_found_detail">Capita con i dischi più vecchi o rari. Prova a cercarlo per nome.</string>
+    <string name="offline_title">Non riesco a raggiungere l\'archivio</string>
+    <string name="offline_detail">Controlla la connessione e riprova.</string>
+
+    <string name="search_hint">Album o artista</string>
+    <string name="search_start">Comodo per i dischi più vecchi, che spesso non hanno il codice a barre.</string>
+    <string name="search_nothing">Nessun vinile o CD trovato con questo nome.</string>
+    <string name="manual">Inseriscilo a mano</string>
+    <string name="title">Titolo</string>
+    <string name="artist">Artista</string>
+    <string name="year">Anno</string>
+    <string name="save">Aggiungi alla collezione</string>
+
+    <string name="tracks">Tracce</string>
+    <string name="no_tracks">Per questo disco non c\'è l\'elenco delle tracce.</string>
+    <string name="side">Lato %1$s</string>
+    <string name="disc_number">Disco %1$d</string>
+    <string name="spin">Fai girare il disco</string>
+    <string name="stop">Ferma il disco</string>
+    <string name="more">Altro</string>
+    <string name="remove">Rimuovi dalla collezione</string>
+    <string name="set_vinyl">È un vinile</string>
+    <string name="set_cd">È un CD</string>
+    <string name="record_label">Etichetta</string>
+    <string name="catalog_number">Numero di catalogo</string>
+    <string name="country">Paese</string>
+    <string name="barcode">Codice a barre</string>
+    <string name="total_length">Durata</string>
+    <string name="details">Questa edizione</string>
+
+    <string name="language">Lingua</string>
+    <string name="language_detail">Si cambia dalle impostazioni di Android.</string>
+    <string name="data_title">Da dove arrivano gli album</string>
+    <string name="data_detail">Titoli e tracce sono di MusicBrainz, un\'enciclopedia libera della musica. Le copertine sono del Cover Art Archive e appartengono ai rispettivi titolari.</string>
+    <string name="data_open">Apri MusicBrainz</string>
+    <string name="privacy_title">La collezione resta tua</string>
+    <string name="privacy_detail">È salvata su questo telefono e nel suo backup Android. Solco invia solo i codici a barre e i nomi che cerchi. Il lettore di codici è ML Kit di Google, che legge sul telefono e può inviare a Google statistiche d\'uso.</string>
+    <string name="version">Solco %1$s</string>
+</resources>

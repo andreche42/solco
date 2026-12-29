@@ -1,0 +1,64 @@
+package io.github.andreche42.solco.data
+
+import android.util.Log
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/** The discs the owner has, kept on the phone. */
+class Collection(
+    private val dao: DiscDao,
+    private val covers: Covers,
+    private val scope: CoroutineScope,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    val discs: Flow<List<Disc>> = dao.all()
+
+    fun album(id: Long): Flow<Album?> = dao.album(id)
+
+    suspend fun withBarcode(code: String): Disc? = dao.byBarcode(Barcode.variants(code))
+
+    suspend fun withRelease(releaseId: String): Disc? = dao.byRelease(releaseId)
+
+    suspend fun add(album: Album): Disc {
+        val disc = album.disc.copy(addedAt = clock())
+        val id = dao.add(album.copy(disc = disc))
+        return disc.copy(id = id).also(::fetchCover)
+    }
+
+    /** @return what was removed, for [restore] */
+    suspend fun remove(id: Long): Album? = dao.album(id).first().also { dao.delete(id) }
+
+    suspend fun restore(album: Album) {
+        dao.add(album)
+    }
+
+    suspend fun setFormat(id: Long, format: Format) = dao.setFormat(id, format)
+
+    /** Gets the covers that are missing: after a restored backup, or an add with a bad connection. */
+    suspend fun tidyCovers() {
+        val discs = discs.first()
+        covers.tidy(discs)
+        try {
+            discs.forEach { covers.keep(it) }
+        } catch (e: IOException) {
+            Log.i(TAG, "Covers will wait: ${e.message}")
+        }
+    }
+
+    private fun fetchCover(disc: Disc) {
+        scope.launch {
+            try {
+                covers.keep(disc)
+            } catch (e: IOException) {
+                Log.i(TAG, "No cover for now: ${e.message}")
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "Solco"
+    }
+}

@@ -1,0 +1,105 @@
+package io.github.andreche42.solco.data
+
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Relation
+import androidx.room.RoomDatabase
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+
+enum class Format { VINYL, CD }
+
+/**
+ * A disc in the collection.
+ *
+ * @param releaseId the edition on MusicBrainz, or null when it was entered by hand
+ * @param groupId the album on MusicBrainz, whatever the edition
+ * @param formatName the exact kind, such as 12" Vinyl
+ */
+@Entity(tableName = "discs", indices = [Index("barcode"), Index("releaseId")])
+data class Disc(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val artist: String,
+    val format: Format,
+    val formatName: String? = null,
+    val year: Int? = null,
+    val country: String? = null,
+    val label: String? = null,
+    val catalogNumber: String? = null,
+    val barcode: String? = null,
+    val releaseId: String? = null,
+    val groupId: String? = null,
+    val addedAt: Long = 0,
+)
+
+/**
+ * @param medium which of the discs in the box, from 1
+ * @param number as printed, such as B2 on a vinyl
+ */
+@Entity(
+    tableName = "tracks",
+    foreignKeys = [ForeignKey(Disc::class, ["id"], ["discId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("discId")],
+)
+data class Track(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val discId: Long = 0,
+    val medium: Int,
+    val position: Int,
+    val number: String,
+    val title: String,
+    val lengthMs: Long? = null,
+)
+
+data class Album(
+    @Embedded val disc: Disc,
+    @Relation(parentColumn = "id", entityColumn = "discId") val tracks: List<Track>,
+)
+
+@Dao
+abstract class DiscDao {
+    @Query("SELECT * FROM discs ORDER BY addedAt DESC, id DESC")
+    abstract fun all(): Flow<List<Disc>>
+
+    @Transaction
+    @Query("SELECT * FROM discs WHERE id = :id")
+    abstract fun album(id: Long): Flow<Album?>
+
+    @Query("SELECT * FROM discs WHERE releaseId = :releaseId LIMIT 1")
+    abstract suspend fun byRelease(releaseId: String): Disc?
+
+    @Query("SELECT * FROM discs WHERE barcode IN (:barcodes) LIMIT 1")
+    abstract suspend fun byBarcode(barcodes: List<String>): Disc?
+
+    @Query("UPDATE discs SET format = :format, formatName = NULL WHERE id = :id")
+    abstract suspend fun setFormat(id: Long, format: Format)
+
+    @Query("DELETE FROM discs WHERE id = :id")
+    abstract suspend fun delete(id: Long)
+
+    @Insert
+    protected abstract suspend fun insert(disc: Disc): Long
+
+    @Insert
+    protected abstract suspend fun insert(tracks: List<Track>)
+
+    @Transaction
+    open suspend fun add(album: Album): Long {
+        val id = insert(album.disc)
+        insert(album.tracks.map { it.copy(id = 0, discId = id) })
+        return id
+    }
+}
+
+@Database(entities = [Disc::class, Track::class], version = 1)
+abstract class SolcoDatabase : RoomDatabase() {
+    abstract fun discs(): DiscDao
+}

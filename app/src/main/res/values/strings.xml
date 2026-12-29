@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Solco</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="undo">Undo</string>
+    <string name="vinyl">Vinyl</string>
+    <string name="cd">CD</string>
+    <string name="unknown_artist">Unknown artist</string>
+
+    <string name="collection">Your collection</string>
+    <plurals name="discs">
+        <item quantity="one">%d disc</item>
+        <item quantity="other">%d discs</item>
+    </plurals>
+    <string name="filter_all">All</string>
+    <string name="filter_vinyl">Vinyl</string>
+    <string name="filter_cd">CDs</string>
+    <string name="sort">Sort by</string>
+    <string name="sort_added">Last added</string>
+    <string name="sort_artist">Artist</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_year">Year</string>
+    <string name="find">Find in your collection</string>
+    <string name="clear">Clear</string>
+    <string name="find_nothing">Nothing here</string>
+    <string name="find_nothing_detail">No disc in your collection matches.</string>
+    <string name="empty_title">Fill the first shelf</string>
+    <string name="empty_detail">Point the camera at the barcode on a record or a CD. Solco works out which one it is.</string>
+    <string name="scan">Scan</string>
+    <string name="by_name">Search by name</string>
+    <string name="settings">Settings</string>
+    <string name="removed">%1$s removed</string>
+
+    <string name="scan_hint">Frame the barcode on the back</string>
+    <string name="torch">Torch</string>
+    <string name="type_code">Type the code</string>
+    <string name="type_code_detail">The digits printed under the bars.</string>
+    <string name="wrong_code">These digits aren\'t a barcode. Check them again.</string>
+    <string name="look_up">Look up</string>
+    <string name="camera_title">Solco needs the camera</string>
+    <string name="camera_detail">It only reads barcodes. Pictures are never saved or sent.</string>
+    <string name="camera_allow">Allow the camera</string>
+    <string name="looking_up">Looking for the album…</string>
+    <string name="added_vinyl">Vinyl added</string>
+    <string name="added_cd">CD added</string>
+    <string name="already_vinyl">You already have this vinyl</string>
+    <string name="already_cd">You already have this CD</string>
+    <string name="open">Open</string>
+    <string name="scan_next">You can already scan the next one.</string>
+    <string name="choose_title">Which one is yours?</string>
+    <string name="choose_detail">More than one release uses this barcode.</string>
+    <string name="not_found_title">This code isn\'t in the archive</string>
+    <string name="not_found_detail">It happens with older or rarer discs. Look for it by name instead.</string>
+    <string name="offline_title">Can\'t reach the archive</string>
+    <string name="offline_detail">Check your connection and try again.</string>
+
+    <string name="search_hint">Album or artist</string>
+    <string name="search_start">Handy for older records, which often have no barcode.</string>
+    <string name="search_nothing">No vinyl or CD found with that name.</string>
+    <string name="manual">Enter it by hand</string>
+    <string name="title">Title</string>
+    <string name="artist">Artist</string>
+    <string name="year">Year</string>
+    <string name="save">Add to collection</string>
+
+    <string name="tracks">Tracks</string>
+    <string name="no_tracks">There is no track list for this disc.</string>
+    <string name="side">Side %1$s</string>
+    <string name="disc_number">Disc %1$d</string>
+    <string name="spin">Spin the disc</string>
+    <string name="stop">Stop the disc</string>
+    <string name="more">More</string>
+    <string name="remove">Remove from collection</string>
+    <string name="set_vinyl">It\'s a vinyl</string>
+    <string name="set_cd">It\'s a CD</string>
+    <string name="record_label">Label</string>
+    <string name="catalog_number">Catalog number</string>
+    <string name="country">Country</string>
+    <string name="barcode">Barcode</string>
+    <string name="total_length">Length</string>
+    <string name="details">This edition</string>
+
+    <string name="language">Language</string>
+    <string name="language_detail">Change it in Android\'s settings.</string>
+    <string name="data_title">Where the albums come from</string>
+    <string name="data_detail">Titles and tracks are from MusicBrainz, a free encyclopedia of music. Covers are from the Cover Art Archive and belong to their owners.</string>
+    <string name="data_open">Open MusicBrainz</string>
+    <string name="privacy_title">Your collection stays yours</string>
+    <string name="privacy_detail">It is kept on this phone and in its Android backup. Solco sends out only the barcodes and names you look up. The barcode reader is Google\'s ML Kit, which reads on the phone and may send Google usage statistics.</string>
+    <string name="version">Solco %1$s</string>
+</resources>
