@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -26,6 +28,7 @@ jobs:
 
       # Without the key the APK is signed with a throwaway one, and can't update another build.
       - name: Signing key
+        id: key
         env:
           KEYSTORE: ${{ secrets.SOLCO_KEYSTORE_BASE64 }}
           PASSWORD: ${{ secrets.SOLCO_KEYSTORE_PASSWORD }}
@@ -34,6 +37,7 @@ jobs:
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "SOLCO_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           echo "SOLCO_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Test
         run: ./gradlew testDebugUnitTest -Pshots
@@ -73,3 +77,46 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: phone, path: phone, if-no-files-found: ignore }
+
+  play-protect:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: Solco-apk }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install it with Play Protect on
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis_playstore
+          profile: pixel_7
+          ram-size: 4096M
+          script: python3 scripts/play_protect.py Solco.apk play-protect
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: play-protect, path: play-protect, if-no-files-found: ignore }
+
+  # Only when a person presses "Run workflow" on the Actions page: it prepares a draft release, which that person
+  # then publishes. Phones hear of it from there. Without the signing key they couldn't update, so none is made.
+  release:
+    needs: [build, phone, play-protect]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: Solco-apk }
+      - run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          gh release create "v$version" Solco.apk --draft --target "$GITHUB_SHA" --title "Solco $version" --generate-notes

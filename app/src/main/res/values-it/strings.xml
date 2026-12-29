@@ -83,10 +83,22 @@
 
     <string name="language">Lingua</string>
     <string name="language_detail">Si cambia dalle impostazioni di Android.</string>
+    <string name="updates">Aggiornamenti</string>
+    <string name="updates_on">Avvisami quando esce una versione nuova</string>
+    <string name="updates_detail">Solco lo chiede a GitHub una volta al giorno e ti manda una notifica. L\'aggiornamento lo scarichi tu, quando vuoi.</string>
+    <string name="updates_ask">Vuoi sapere quando esce una versione nuova?</string>
+    <string name="updates_yes">Avvisami</string>
+    <string name="updates_no">No, grazie</string>
+    <string name="updates_blocked">Le notifiche di Solco sono spente nelle impostazioni di Android.</string>
+    <string name="update_title">È uscito Solco %1$s</string>
+    <string name="update_detail">Tocca per aprire la pagina da cui scaricarlo.</string>
+    <string name="update_card">Lo scarichi dalla sua pagina su GitHub. La collezione resta dov\'è.</string>
+    <string name="update_open">Apri la pagina</string>
+
     <string name="data_title">Da dove arrivano gli album</string>
     <string name="data_detail">Titoli e tracce sono di MusicBrainz, un\'enciclopedia libera della musica. Le copertine sono del Cover Art Archive e appartengono ai rispettivi titolari.</string>
     <string name="data_open">Apri MusicBrainz</string>
     <string name="privacy_title">La collezione resta tua</string>
-    <string name="privacy_detail">È salvata su questo telefono e nel suo backup Android. Solco invia solo i codici a barre e i nomi che cerchi. Il lettore di codici è ML Kit di Google, che legge sul telefono e può inviare a Google statistiche d\'uso.</string>
+    <string name="privacy_detail">È salvata su questo telefono e nel suo backup Android. Solco invia solo i codici a barre e i nomi che cerchi, e chiede a GitHub se c\'è una versione nuova. Il lettore di codici è ML Kit di Google, che legge sul telefono e può inviare a Google statistiche d\'uso.</string>
     <string name="version">Solco %1$s</string>
 </resources>

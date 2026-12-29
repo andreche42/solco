@@ -83,10 +83,22 @@
 
     <string name="language">Language</string>
     <string name="language_detail">Change it in Android\'s settings.</string>
+    <string name="updates">Updates</string>
+    <string name="updates_on">Tell me when a new version is out</string>
+    <string name="updates_detail">Solco asks GitHub once a day and sends a notification. You download the update yourself, whenever you like.</string>
+    <string name="updates_ask">Want to know when a new version is out?</string>
+    <string name="updates_yes">Notify me</string>
+    <string name="updates_no">No thanks</string>
+    <string name="updates_blocked">Notifications are off for Solco in Android\'s settings.</string>
+    <string name="update_title">Solco %1$s is out</string>
+    <string name="update_detail">Tap to open the download page.</string>
+    <string name="update_card">Get it from its page on GitHub. Your collection stays where it is.</string>
+    <string name="update_open">Open the page</string>
+
     <string name="data_title">Where the albums come from</string>
     <string name="data_detail">Titles and tracks are from MusicBrainz, a free encyclopedia of music. Covers are from the Cover Art Archive and belong to their owners.</string>
     <string name="data_open">Open MusicBrainz</string>
     <string name="privacy_title">Your collection stays yours</string>
-    <string name="privacy_detail">It is kept on this phone and in its Android backup. Solco sends out only the barcodes and names you look up. The barcode reader is Google\'s ML Kit, which reads on the phone and may send Google usage statistics.</string>
+    <string name="privacy_detail">It is kept on this phone and in its Android backup. Solco sends out only the barcodes and names you look up, and asks GitHub if there is a new version. The barcode reader is Google\'s ML Kit, which reads on the phone and may send Google usage statistics.</string>
     <string name="version">Solco %1$s</string>
 </resources>

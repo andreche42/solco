@@ -1,0 +1,47 @@
+package io.github.andreche42.solco
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The whole app, from its first opening to a disc on the turntable. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "en-w411dp-h891dp-420dpi")
+class AppTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun wait(text: String) = compose.waitUntil(10_000) {
+        compose.mainClock.advanceTimeBy(100)
+        compose.onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test fun addsADiscByHand_andRemovesIt() {
+        compose.mainClock.autoAdvance = false // the disc never stops turning
+        wait("Fill the first shelf")
+        compose.onNodeWithText("Search by name").performClick()
+        wait("Enter it by hand")
+        compose.onNodeWithText("Enter it by hand").performClick()
+        wait("Title")
+        compose.onNodeWithText("Title").performTextInput("Demo tape")
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("Add to collection").performClick()
+        wait("There is no track list for this disc.")
+        compose.mainClock.advanceTimeBy(2000)
+        compose.onNodeWithContentDescription("Stop the disc").assertIsDisplayed()
+
+        compose.onNodeWithContentDescription("More").performClick()
+        wait("Remove from collection")
+        compose.onNodeWithText("Remove from collection").performClick()
+        wait("Demo tape removed")
+        compose.onNodeWithText("Undo").performClick()
+        wait("1 disc")
+    }
+}

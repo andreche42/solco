@@ -12,6 +12,7 @@ import io.github.andreche42.solco.data.Collection
 import io.github.andreche42.solco.data.Covers
 import io.github.andreche42.solco.data.MusicBrainz
 import io.github.andreche42.solco.data.SolcoDatabase
+import io.github.andreche42.solco.data.Updates
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -31,9 +32,12 @@ class SolcoApp : Application(), SingletonImageLoader.Factory {
         Collection(database.discs(), covers, scope)
     }
 
+    val updateNews by lazy { UpdateNews(this, Updates(http)) }
+
     override fun onCreate() {
         super.onCreate()
         scope.launch { collection.tidyCovers() }
+        updateNews.schedule()
     }
 
     override fun newImageLoader(context: PlatformContext) = ImageLoader.Builder(context)

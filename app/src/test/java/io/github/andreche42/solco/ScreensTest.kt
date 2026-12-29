@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -13,6 +15,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
@@ -31,6 +34,7 @@ import io.github.andreche42.solco.data.grooves
 import io.github.andreche42.solco.data.sides
 import io.github.andreche42.solco.ui.DiscContent
 import io.github.andreche42.solco.ui.HomeContent
+import io.github.andreche42.solco.ui.Notice
 import io.github.andreche42.solco.ui.Scan
 import io.github.andreche42.solco.ui.ScanContent
 import io.github.andreche42.solco.ui.SettingsScreen
@@ -191,5 +195,13 @@ class ScreensTest {
     @Test fun scanNotFound() = scan("scan-not-found", Scan.NotFound("8001234567897"))
     @Test fun scanWithoutCamera() = scan("scan-no-camera", Scan.Ready, allowed = false)
 
-    @Test fun settings() = shoot("settings") { SettingsScreen {} }
+    @Test @Config(application = SolcoApp::class) fun settings() = shoot("settings") { SettingsScreen {} }
+
+    @Test fun homeWithNews() = shoot("home-news") {
+        HomeContent(discs, covers, {}, {}, {}, {}) {
+            Notice(stringResource(R.string.update_title, "1.2.0"), stringResource(R.string.update_card)) {
+                Button({}) { Text(stringResource(R.string.update_open)) }
+            }
+        }
+    }
 }

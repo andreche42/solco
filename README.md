@@ -69,6 +69,7 @@ Discs peek out of their sleeves, black or silver: you can tell vinyls from CDs a
 - Filter by format, search, and sort by artist, title, year or last added.
 - **Material You**: the colors come from your wallpaper, in light and dark.
 - The collection **stays on the phone** and opens without a connection.
+- When a new version is out you get **just a notification**: the app never downloads or installs anything by itself.
 - In English and Italian.
 
 </td>
@@ -94,7 +95,7 @@ Solco isn't out yet: there is no version on the Play Store. You can build it you
 
 The collection is kept on the phone and in its Android backup. Solco has no accounts, no ads and no server of its own.
 
-It sends out only the barcodes and names you look up, to [MusicBrainz](https://musicbrainz.org), and asks the [Cover Art Archive](https://coverartarchive.org) for covers. Camera pictures are never saved or sent. Google's [ML Kit](https://developers.google.com/ml-kit) reads them on the phone, and may send Google usage statistics.
+It sends out only the barcodes and names you look up, to [MusicBrainz](https://musicbrainz.org), and asks the [Cover Art Archive](https://coverartarchive.org) for covers. Once a day it asks GitHub if a new version is out, which you can turn off in the settings. Camera pictures are never saved or sent. Google's [ML Kit](https://developers.google.com/ml-kit) reads them on the phone, and may send Google usage statistics.
 
 ## 🛠️ Build it yourself
 

@@ -67,6 +67,7 @@ I dischi spuntano dalle copertine, neri o argentati: distingui vinili e CD a col
 - Filtra per formato, cerca, ordina per artista, titolo, anno o ultimi aggiunti.
 - **Material You**: i colori sono quelli del tuo sfondo, in chiaro e in scuro.
 - La collezione **resta sul telefono** e si apre anche senza connessione.
+- Quando esce una versione nuova ti arriva **solo una notifica**: l'app non scarica né installa niente da sola.
 - In italiano e in inglese.
 
 </td>
@@ -92,7 +93,7 @@ Solco non è ancora uscita: non c'è una versione da scaricare dal Play Store. P
 
 La collezione sta sul telefono e nel suo backup Android. Solco non ha account, pubblicità né un suo server.
 
-Su internet manda solo i codici a barre e i nomi che cerchi, a [MusicBrainz](https://musicbrainz.org), e chiede le copertine al [Cover Art Archive](https://coverartarchive.org). Le immagini della fotocamera non vengono salvate né inviate. Le legge sul telefono [ML Kit](https://developers.google.com/ml-kit) di Google, che può mandare a Google statistiche d'uso.
+Su internet manda solo i codici a barre e i nomi che cerchi, a [MusicBrainz](https://musicbrainz.org), e chiede le copertine al [Cover Art Archive](https://coverartarchive.org). Una volta al giorno chiede a GitHub se è uscita una versione nuova: puoi spegnerlo nelle impostazioni. Le immagini della fotocamera non vengono salvate né inviate. Le legge sul telefono [ML Kit](https://developers.google.com/ml-kit) di Google, che può mandare a Google statistiche d'uso.
 
 ## 🛠️ Compilala da te
 

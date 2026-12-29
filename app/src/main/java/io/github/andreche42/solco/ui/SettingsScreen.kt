@@ -53,6 +53,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+                UpdateSetting()
                 Paragraph(stringResource(R.string.data_title), stringResource(R.string.data_detail)) {
                     TextButton({ context.open(Intent.ACTION_VIEW, "https://musicbrainz.org") }) {
                         Text(stringResource(R.string.data_open))

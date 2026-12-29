@@ -95,7 +95,7 @@ fun HomeScreen(onOpen: (Long) -> Unit, onScan: () -> Unit, onSearch: () -> Unit,
     val app = LocalContext.current.solco
     val discs by remember { app.collection.discs }.collectAsStateWithLifecycle(null)
     // Until the collection has been read, there is nothing true to show.
-    discs?.let { HomeContent(it, app.covers::of, onOpen, onScan, onSearch, onSettings) }
+    discs?.let { HomeContent(it, app.covers::of, onOpen, onScan, onSearch, onSettings, updateNotice()) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,6 +107,7 @@ fun HomeContent(
     onScan: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    notice: (@Composable () -> Unit)? = null,
 ) {
     val preferences = LocalContext.current.let { remember { it.getSharedPreferences("home", Context.MODE_PRIVATE) } }
     var order by remember { mutableStateOf(Order.entries.getOrElse(preferences.getInt("order", 0)) { Order.ADDED }) }
@@ -168,7 +169,7 @@ fun HomeContent(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "tools") {
                 Column(Modifier.padding(end = 8.dp)) {
-                    if (finding) FindField(text) { text = it }
+                    if (finding) FindField(text) { text = it } else notice?.invoke()
                     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                         listOf(null to R.string.filter_all, Format.VINYL to R.string.filter_vinyl, Format.CD to R.string.filter_cd)
                             .forEach { (value, label) ->
