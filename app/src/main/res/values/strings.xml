@@ -54,7 +54,7 @@
     <string name="not_found_title">This code isn\'t in the archive</string>
     <string name="not_found_detail">It happens with older or rarer discs. Look for it by name instead.</string>
     <string name="offline_title">Can\'t reach the archive</string>
-    <string name="offline_detail">Check your connection and try again.</string>
+    <string name="offline_detail">Check your connection, or wait a moment: at times the archive is overloaded.</string>
 
     <string name="search_hint">Album or artist</string>
     <string name="search_start">Handy for older records, which often have no barcode.</string>

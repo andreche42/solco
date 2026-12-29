@@ -41,8 +41,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -372,23 +373,29 @@ private fun Actions(content: @Composable () -> Unit) =
 
 @Composable
 private fun TypeCode(onClose: () -> Unit, onCode: (String) -> Boolean) {
-    var code by rememberSaveable { mutableStateOf("") }
-    var wrong by remember { mutableStateOf(false) }
-    val done = { wrong = !onCode(code) }
+    val code = rememberTextFieldState()
+    var refused by remember { mutableStateOf<String?>(null) }
+    val wrong = refused == code.text.toString()
+    val done = { code.text.toString().let { if (!onCode(it)) refused = it } }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.type_code)) },
         text = {
             OutlinedTextField(
-                code, { new -> code = new.filter { it.isDigit() }.take(13); wrong = false },
+                code,
+                inputTransformation = {
+                    val typed = asCharSequence().toString()
+                    val digits = typed.filter { it.isDigit() }.take(13)
+                    if (digits != typed) replace(0, length, digits)
+                },
                 supportingText = { Text(stringResource(if (wrong) R.string.wrong_code else R.string.type_code_detail)) },
                 isError = wrong,
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions { done() },
+                onKeyboardAction = { done() },
             )
         },
-        confirmButton = { Button(done, enabled = code.length >= 8) { Text(stringResource(R.string.look_up)) } },
+        confirmButton = { Button(done, enabled = code.text.length >= 8) { Text(stringResource(R.string.look_up)) } },
         dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } },
     )
 }

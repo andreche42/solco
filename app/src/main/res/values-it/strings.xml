@@ -54,7 +54,7 @@
     <string name="not_found_title">Questo codice non è nell\'archivio</string>
     <string name="not_found_detail">Capita con i dischi più vecchi o rari. Prova a cercarlo per nome.</string>
     <string name="offline_title">Non riesco a raggiungere l\'archivio</string>
-    <string name="offline_detail">Controlla la connessione e riprova.</string>
+    <string name="offline_detail">Controlla la connessione, o aspetta un momento: a volte l’archivio è sovraccarico.</string>
 
     <string name="search_hint">Album o artista</string>
     <string name="search_start">Comodo per i dischi più vecchi, che spesso non hanno il codice a barre.</string>

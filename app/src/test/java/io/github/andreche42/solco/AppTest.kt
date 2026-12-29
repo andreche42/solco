@@ -1,6 +1,7 @@
 package io.github.andreche42.solco
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -43,5 +44,18 @@ class AppTest {
         wait("Demo tape removed")
         compose.onNodeWithText("Undo").performClick()
         wait("1 disc")
+    }
+
+    @Test fun typedCode_keepsOnlyTheDigits_andTellsWhenItIsWrong() {
+        compose.mainClock.autoAdvance = false
+        wait("Fill the first shelf")
+        compose.onNodeWithText("Scan").performClick()
+        wait("Type the code")
+        compose.onNodeWithText("Type the code").performClick()
+        wait("The digits printed under the bars.")
+        compose.onNode(hasSetTextAction()).performTextInput("8 88837-168619")
+        wait("888837168619")
+        compose.onNodeWithText("Look up").performClick()
+        wait(compose.activity.getString(R.string.wrong_code))
     }
 }

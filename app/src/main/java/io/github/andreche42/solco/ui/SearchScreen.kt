@@ -15,8 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -36,8 +38,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -61,21 +65,25 @@ import java.io.IOException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** @param text to begin with. From then on the field keeps its own and tells [onText]. */
 @Composable
 fun SearchField(text: String, onText: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
     val focus = LocalFocusManager.current
+    val field = rememberTextFieldState(text)
+    val tell by rememberUpdatedState(onText)
+    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { tell(it) } }
     TextField(
-        text, onText,
+        field,
         modifier.fillMaxWidth(),
         placeholder = { Text(hint, maxLines = 1) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
         trailingIcon = {
-            if (text.isNotEmpty()) IconAction(R.drawable.ic_close, stringResource(R.string.clear)) { onText("") }
+            if (field.text.isNotEmpty()) IconAction(R.drawable.ic_close, stringResource(R.string.clear)) { field.clearText() }
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         shape = CircleShape,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions { focus.clearFocus() },
+        onKeyboardAction = { focus.clearFocus() },
         colors = TextFieldDefaults.colors(
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
