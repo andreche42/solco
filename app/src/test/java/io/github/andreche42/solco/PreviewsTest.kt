@@ -60,6 +60,18 @@ class PreviewsTest {
         assertNull(previews.of(album(null), track("Something")))
     }
 
+    @Test fun notTheConcertOfTheSameName() = runBlocking {
+        answer("Something", album = "Abbey Road (Live at Wembley)")
+        answer("Something", album = "Abbey Road (Live at Wembley)")
+        assertNull(previews.of(album(null), track("Something")))
+    }
+
+    @Test fun articlesAndYearsDoNotMatter() = runBlocking {
+        answer("Something (2019 Mix)", album = "The Abbey Road (2019 Mix)")
+        assertEquals("Something (2019 Mix).m4a", previews.of(album(null), track("Something"))?.audio)
+        assertEquals(1, server.requestCount)
+    }
+
     @Test fun insistsWhenAppleIsBusy_butNotForever() = runBlocking {
         answer(code = 403)
         answer("Something")

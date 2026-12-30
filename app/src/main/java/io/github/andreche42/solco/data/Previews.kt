@@ -37,7 +37,7 @@ class Previews(
         val disc = album.disc
         val songs = albums[disc.id] ?: songs(disc).also { albums[disc.id] = it }
         val song = pick(track.title, songs, loose = true)
-            ?: pick(track.title, search("${disc.artist} ${track.title}", 25).filter { sameArtist(it, disc) })
+            ?: pick(track.title, search("${disc.artist} ${track.title}", 25).filter { sameArtist(it, disc) && sameKind(it, disc) })
         return song?.let { Preview(it.previewUrl!!, it.trackViewUrl) }
     }
 
@@ -48,7 +48,7 @@ class Previews(
             if (found.isNotEmpty()) return found
         }
         return search("${disc.artist} ${disc.title}", 200).filter {
-            base(it.collectionName) == base(disc.title) && (sameArtist(it, disc) || disc.artist.isBlank() || base(disc.artist) == "various artists")
+            album(it.collectionName) == album(disc.title) && sameKind(it, disc) && (sameArtist(it, disc) || disc.artist.isBlank() || base(disc.artist) == "various artists")
         }
     }
 
@@ -99,6 +99,9 @@ class Previews(
         private val BUSY = setOf(400, 403, 429, 503)
         private val OTHER = Regex("\\b(live|dal vivo|remix|mix|karaoke|instrumental|strumentale|acoustic|acustica|demo|tribute|sped up|slowed)\\b")
 
+        /** These are the song itself, only polished. */
+        private val SAME = Regex("\\b(\\d{4}|stereo|mono|original|album) mix\\b")
+
         /** @param loose when the songs are all of the right album, half a title is enough if only one has it */
         fun pick(title: String, songs: List<Song>, loose: Boolean = false): Song? {
             val wanted = plain(title)
@@ -113,7 +116,13 @@ class Previews(
             }.distinctBy { base(it.trackName) }.singleOrNull()
         }
 
-        private fun kinds(name: String) = OTHER.findAll(plain(name)).map { it.value }.toSet()
+        private fun kinds(name: String) = OTHER.findAll(plain(name).replace(SAME, "")).map { it.value }.toSet()
+
+        /** The concert of an album has its same title, plus a "(Live at …)". */
+        private fun sameKind(song: Song, disc: Disc) = kinds(song.collectionName) == kinds(disc.title)
+
+        /** Archives don't agree on the article: (The) Dark Side of the Moon. */
+        private fun album(title: String) = base(title).removePrefix("the ")
 
         fun sameArtist(song: Song, disc: Disc): Boolean {
             val (theirs, ours) = " ${plain(song.artistName)} " to " ${plain(disc.artist)} "
