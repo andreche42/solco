@@ -77,7 +77,7 @@ class PreviewsTest {
         answer("Something")
         assertEquals("Something.m4a", previews.of(album(null), track("Something"))?.audio)
         repeat(4) { answer(code = 403) }
-        assertThrows(IOException::class.java) { runBlocking { previews.of(album(null).let { it.copy(disc = it.disc.copy(id = 2)) }, track("Something")) } }
+        assertThrows(IOException::class.java) { runBlocking { previews.of(album(null).let { it.copy(disc = it.disc.copy(title = "Help!")) }, track("Something")) } }
         Unit
     }
 
