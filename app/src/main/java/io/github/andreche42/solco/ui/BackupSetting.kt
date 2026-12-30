@@ -104,7 +104,7 @@ private fun <T> ActivityResultLauncher<T>.open(input: T) = try {
 private suspend fun Context.export(uri: Uri): Int {
     val albums = solco.collection.albums()
     val stream = contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Can't write $uri")
-    stream.use { it.write(Backup.write(albums).toByteArray()) }
+    stream.use { it.write(Backup.write(albums, solco.covers::readPhoto).toByteArray()) }
     return albums.size
 }
 
@@ -117,8 +117,8 @@ private fun Context.read(uri: Uri): String {
             val count = it.read(piece)
             if (count < 0) break
             bytes.write(piece, 0, count)
-            // Thousands of discs take a few megabytes: this must be a film picked by mistake.
-            if (bytes.size() > 50_000_000) throw IOException("Too big")
+            // Even hundreds of photographed covers take less: this must be a film picked by mistake.
+            if (bytes.size() > 150_000_000) throw IOException("Too big")
         }
         bytes.toString("UTF-8")
     }

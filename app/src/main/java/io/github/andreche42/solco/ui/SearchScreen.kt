@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -22,11 +21,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -53,11 +48,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.andreche42.solco.R
-import io.github.andreche42.solco.data.Album
-import io.github.andreche42.solco.data.Disc
 import io.github.andreche42.solco.data.Format
 import io.github.andreche42.solco.data.Found
 import io.github.andreche42.solco.solco
@@ -173,6 +165,7 @@ fun SearchScreen(barcode: String?, onBack: () -> Unit, onOpen: (Long) -> Unit, o
                         }
                         Results.Offline -> Message(stringResource(R.string.offline_title), stringResource(R.string.offline_detail)) {
                             Button({ attempt++ }) { Text(stringResource(R.string.retry)) }
+                            ManualButton(onManual)
                         }
                         else -> {
                             val start = state == Results.Start
@@ -191,58 +184,3 @@ fun SearchScreen(barcode: String?, onBack: () -> Unit, onOpen: (Long) -> Unit, o
 
 @Composable
 private fun ManualButton(onClick: () -> Unit) = TextButton(onClick) { Text(stringResource(R.string.manual)) }
-
-/** For discs no archive knows about. */
-@Composable
-fun ManualScreen(barcode: String?, onBack: () -> Unit, onOpen: (Long) -> Unit) {
-    val app = LocalContext.current.solco
-    val scope = rememberCoroutineScope()
-    var title by rememberSaveable { mutableStateOf("") }
-    var artist by rememberSaveable { mutableStateOf("") }
-    var year by rememberSaveable { mutableStateOf("") }
-    var format by rememberSaveable { mutableStateOf(Format.VINYL) }
-    var saving by remember { mutableStateOf(false) }
-    val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
-
-    Scaffold(topBar = { BackBar(stringResource(R.string.manual), onBack) }) { inner ->
-        Box(Modifier.fillMaxSize().padding(inner).imePadding().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = 560.dp).padding(20.dp), Arrangement.spacedBy(16.dp)) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(Format.VINYL to R.string.vinyl, Format.CD to R.string.cd).forEachIndexed { index, (value, label) ->
-                        SegmentedButton(format == value, { format = value }, SegmentedButtonDefaults.itemShape(index, 2)) {
-                            Text(stringResource(label))
-                        }
-                    }
-                }
-                OutlinedTextField(
-                    title, { title = it }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.title)) }, singleLine = true, keyboardOptions = words,
-                )
-                OutlinedTextField(
-                    artist, { artist = it }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.artist)) }, singleLine = true, keyboardOptions = words,
-                )
-                OutlinedTextField(
-                    year, { new -> year = new.filter { it.isDigit() }.take(4) }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.year)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                )
-                Row(Modifier.fillMaxWidth(), Arrangement.End) {
-                    Button(
-                        {
-                            saving = true
-                            scope.launch {
-                                val disc = Disc(
-                                    title = title.trim(), artist = artist.trim(), format = format,
-                                    year = year.toIntOrNull(), barcode = barcode,
-                                )
-                                onOpen(app.collection.add(Album(disc, emptyList())).id)
-                            }
-                        },
-                        enabled = title.isNotBlank() && !saving,
-                    ) { Text(stringResource(R.string.save)) }
-                }
-            }
-        }
-    }
-}

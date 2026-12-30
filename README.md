@@ -38,7 +38,8 @@ Nothing to pick and nothing to type: a recognized disc goes straight into the co
 - **Vinyl or CD**, it tells by itself.
 - When different releases share a barcode, it asks which one is yours.
 - If you already have a disc, it says so instead of adding it twice.
-- No barcode? **Search by name**, or enter it by hand.
+- No barcode? **Search by name**.
+- Not in the archive? **Write it yourself**: your own photo as the cover, the track list side by side (you can paste it whole), label, year and more. Every disc can be edited later too.
 
 </td>
 </tr>
@@ -96,7 +97,7 @@ You need a phone with **Android 8** or later.
 
 The collection is kept on the phone and in its Android backup. Solco has no accounts, no ads and no server of its own.
 
-It sends out only the barcodes and names you look up, to [MusicBrainz](https://musicbrainz.org), and asks the [Cover Art Archive](https://coverartarchive.org) for covers. When you play a preview it sends them to Apple too, which streams the music. When you open it, it asks GitHub if a new version is out, which you can turn off in the settings. Camera pictures are never saved or sent. Google's [ML Kit](https://developers.google.com/ml-kit) reads them on the phone, and may send Google usage statistics.
+It sends out only the barcodes and names you look up, to [MusicBrainz](https://musicbrainz.org), and asks the [Cover Art Archive](https://coverartarchive.org) for covers. When you play a preview it sends them to Apple too, which streams the music. The covers you photograph stay on the phone, and in the files you export. When you open it, it asks GitHub if a new version is out, which you can turn off in the settings. Camera pictures are never saved or sent. Google's [ML Kit](https://developers.google.com/ml-kit) reads them on the phone, and may send Google usage statistics.
 
 ## 🛠️ Build it yourself
 

@@ -30,12 +30,13 @@ class Previews(
     private val country: () -> String = { Locale.getDefault().country.ifBlank { "US" } },
 ) {
     private val json = Json { ignoreUnknownKeys = true }
-    private val albums = mutableMapOf<Long, List<Song>>()
+    private val albums = mutableMapOf<List<String?>, List<Song>>()
 
     /** @return null when Apple doesn't have the song, or not surely the same one */
     suspend fun of(album: Album, track: Track): Preview? {
         val disc = album.disc
-        val songs = albums[disc.id] ?: songs(disc).also { albums[disc.id] = it }
+        val key = listOf(disc.barcode, disc.artist, disc.title) // which the owner can change
+        val songs = albums[key] ?: songs(disc).also { albums[key] = it }
         val song = pick(track.title, songs, loose = true)
             ?: pick(track.title, search("${disc.artist} ${track.title}", 25).filter { sameArtist(it, disc) && sameKind(it, disc) })
         return song?.let { Preview(it.previewUrl!!, it.trackViewUrl) }

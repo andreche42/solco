@@ -88,6 +88,7 @@ fun Navigation(controller: NavHostController = rememberNavController()) {
                         onBack = back,
                         onOpen = ::openDisc,
                         onSearch = { controller.navigate("search?barcode=$it") },
+                        onManual = { controller.navigate("manual?barcode=$it") },
                     )
                 }
                 page("search?barcode={barcode}", "barcode") { barcode ->
@@ -98,9 +99,10 @@ fun Navigation(controller: NavHostController = rememberNavController()) {
                         onManual = { controller.navigate(if (barcode == null) "manual" else "manual?barcode=$barcode") },
                     )
                 }
-                page("manual?barcode={barcode}", "barcode") { ManualScreen(it, onBack = back, onOpen = ::openDisc) }
+                page("manual?barcode={barcode}", "barcode") { EditScreen(null, it, onBack = back, onDone = ::openDisc) }
+                page("edit/{id}", "id") { EditScreen(it!!.toLong(), null, onBack = back, onDone = { back() }) }
                 page("settings") { SettingsScreen(back) }
-                page("disc/{id}", "id") { DiscScreen(id = it!!.toLong(), onBack = back) }
+                page("disc/{id}", "id") { DiscScreen(id = it!!.toLong(), onBack = back, onEdit = { controller.navigate("edit/$it") { launchSingleTop = true } }) }
             }
             // Above the button to scan.
             Box(Modifier.fillMaxSize()) {

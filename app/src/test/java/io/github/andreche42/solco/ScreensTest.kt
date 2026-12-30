@@ -1,6 +1,7 @@
 package io.github.andreche42.solco
 
 import android.app.Application
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,12 +28,15 @@ import coil3.SingletonImageLoader
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.andreche42.solco.data.Album
 import io.github.andreche42.solco.data.Disc
+import io.github.andreche42.solco.data.Draft
 import io.github.andreche42.solco.data.Format
 import io.github.andreche42.solco.data.Found
 import io.github.andreche42.solco.data.Track
 import io.github.andreche42.solco.data.grooves
 import io.github.andreche42.solco.data.sides
+import io.github.andreche42.solco.ui.CropContent
 import io.github.andreche42.solco.ui.DiscContent
+import io.github.andreche42.solco.ui.EditContent
 import io.github.andreche42.solco.ui.HomeContent
 import io.github.andreche42.solco.ui.Listening
 import io.github.andreche42.solco.ui.Notice
@@ -134,7 +138,15 @@ class ScreensTest {
     @Test fun preview() = preview("preview", Listening.Phase.PLAYING)
     @Test fun previewMissing() = preview("preview-none", Listening.Phase.NONE)
     private fun preview(name: String, phase: Listening.Phase) = shoot(name) {
-        DiscContent(album, covers(album.disc), {}, {}, {}, Listening(1, phase, "https://music.apple.com".takeIf { phase == Listening.Phase.PLAYING }), { 0.4f })
+        DiscContent(album, covers(album.disc), {}, {}, {}, {}, Listening(1, phase, "https://music.apple.com".takeIf { phase == Listening.Phase.PLAYING }), { 0.4f })
+    }
+    private fun edit(name: String, draft: Draft, new: Boolean) = shoot(name) {
+        EditContent(draft, new, true, false, false, covers(discs[0]).takeUnless { new }.orEmpty(), {}, {}, {}, {}, {})
+    }
+    @Test fun editing() = edit("edit", Draft.of(album).copy(photo = "x"), false)
+    @Test fun byHand() = edit("by-hand", Draft(), true)
+    @Test fun crop() = shoot("crop") {
+        CropContent(BitmapFactory.decodeFile((cover("luce").first() as File).path), {}, {})
     }
     // For the README in English.
     @Test @Config(qualifiers = ENGLISH) fun englishHome() = home("en/home")
@@ -164,7 +176,7 @@ class ScreensTest {
     private fun scan(name: String, state: Scan, allowed: Boolean = true) = shoot(name) { Scanner(state, allowed) }
 
     @Composable private fun Scanner(state: Scan, allowed: Boolean) = ScanContent(
-        state, allowed, false, {}, covers, { cover(it.releaseId) }, {}, {}, {}, {}, {}, { _, _, _ -> }, {}, {},
+        state, allowed, false, {}, covers, { cover(it.releaseId) }, {}, {}, {}, {}, {}, {}, { _, _, _ -> }, {}, {},
     ) { BackOfASleeve() }
 
     /** Stands for the camera: the back of a sleeve, with its barcode in the frame. */

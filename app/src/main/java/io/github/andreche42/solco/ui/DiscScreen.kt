@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +63,7 @@ import io.github.andreche42.solco.solco
 import kotlinx.coroutines.launch
 
 @Composable
-fun DiscScreen(id: Long, onBack: () -> Unit) {
+fun DiscScreen(id: Long, onBack: () -> Unit, onEdit: () -> Unit) {
     val app = LocalContext.current.solco
     val scope = rememberCoroutineScope()
     val removed = LocalRemoved.current
@@ -77,6 +78,7 @@ fun DiscScreen(id: Long, onBack: () -> Unit) {
             remember(shown.disc) { app.covers.of(shown.disc) },
             onBack = onBack,
             onFormat = { scope.launch { app.collection.setFormat(id, it) } },
+            onEdit = onEdit,
             onRemove = { removed.remove(shown); onBack() },
             listening = player.listening,
             progress = { player.progress },
@@ -92,6 +94,7 @@ fun DiscContent(
     onBack: () -> Unit,
     onFormat: (Format) -> Unit,
     onRemove: () -> Unit,
+    onEdit: () -> Unit = {},
     listening: Listening? = null,
     progress: () -> Float = { 0f },
     onListen: (Track?) -> Unit = {},
@@ -100,11 +103,14 @@ fun DiscContent(
     val sides = remember(album) { album.sides() }
     var sideIndex by rememberSaveable { mutableIntStateOf(0) }
     var track by rememberSaveable { mutableIntStateOf(0) }
+    // Sides and tracks can go away when the disc is edited.
+    if (sideIndex > 0 && sideIndex > sides.lastIndex) sideIndex = 0
+    if (track > 0 && track > (sides.getOrNull(sideIndex)?.tracks?.lastIndex ?: 0)) track = 0
     var spinning by rememberSaveable { mutableStateOf(true) }
     val side = sides.getOrNull(sideIndex)
 
     Scaffold(
-        topBar = { BackBar("", onBack) { DiscMenu(disc.format, onFormat, onRemove) } },
+        topBar = { BackBar("", onBack) { DiscMenu(disc.format, onEdit, onFormat, onRemove) } },
     ) { inner ->
         Box(Modifier.fillMaxSize().padding(top = inner.calculateTopPadding()), Alignment.TopCenter) {
             LazyColumn(
@@ -148,11 +154,14 @@ fun DiscContent(
                 }
                 if (side == null) {
                     item(key = "none") {
-                        Text(
-                            stringResource(R.string.no_tracks),
-                            Modifier.padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column {
+                            Text(
+                                stringResource(R.string.no_tracks),
+                                Modifier.padding(vertical = 12.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            FilledTonalButton(onEdit) { Text(stringResource(R.string.no_tracks_add)) }
+                        }
                     }
                 } else {
                     itemsIndexed(side.tracks, key = { _, it -> it.id }) { index, it ->
@@ -323,11 +332,16 @@ private fun Edition(album: Album) {
 }
 
 @Composable
-private fun DiscMenu(format: Format, onFormat: (Format) -> Unit, onRemove: () -> Unit) {
+private fun DiscMenu(format: Format, onEdit: () -> Unit, onFormat: (Format) -> Unit, onRemove: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconAction(R.drawable.ic_more, stringResource(R.string.more)) { open = true }
         DropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.edit)) },
+                onClick = { open = false; onEdit() },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), null) },
+            )
             val other = if (format == Format.VINYL) Format.CD else Format.VINYL
             DropdownMenuItem(
                 text = { Text(stringResource(if (other == Format.CD) R.string.set_cd else R.string.set_vinyl)) },

@@ -109,7 +109,7 @@ private tailrec fun Context.activity(): Activity? = when (this) {
 }
 
 @Composable
-fun ScanScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, onSearch: (String) -> Unit, model: ScanModel = viewModel()) {
+fun ScanScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, onSearch: (String) -> Unit, onManual: (String) -> Unit, model: ScanModel = viewModel()) {
     val context = LocalContext.current
     val view = LocalView.current
     val state by model.state.collectAsStateWithLifecycle()
@@ -147,6 +147,7 @@ fun ScanScreen(onBack: () -> Unit, onOpen: (Long) -> Unit, onSearch: (String) ->
         onType = { typing = true },
         onOpen = onOpen,
         onSearch = onSearch,
+        onManual = onManual,
         onChoose = model::choose,
         onUndo = model::undo,
         onClose = model::reset,
@@ -168,6 +169,7 @@ fun ScanContent(
     onType: () -> Unit,
     onOpen: (Long) -> Unit,
     onSearch: (String) -> Unit,
+    onManual: (String) -> Unit,
     onChoose: (String, Found, Format) -> Unit,
     onUndo: (Disc) -> Unit,
     onClose: () -> Unit,
@@ -231,7 +233,7 @@ fun ScanContent(
                 if (shown == Scan.Ready) {
                     Box(Modifier.fillMaxWidth())
                 } else {
-                    Answer(shown, covers, foundCovers, onOpen, onSearch, onChoose, onUndo, onClose)
+                    Answer(shown, covers, foundCovers, onOpen, onSearch, onManual, onChoose, onUndo, onClose)
                 }
             }
         }
@@ -272,6 +274,7 @@ private fun Answer(
     foundCovers: (Found) -> List<Any>,
     onOpen: (Long) -> Unit,
     onSearch: (String) -> Unit,
+    onManual: (String) -> Unit,
     onChoose: (String, Found, Format) -> Unit,
     onUndo: (Disc) -> Unit,
     onClose: () -> Unit,
@@ -329,9 +332,10 @@ private fun Answer(
                 }
                 is Scan.NotFound -> {
                     Heading(stringResource(R.string.not_found_title), stringResource(R.string.not_found_detail))
-                    Actions {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Button({ onSearch(state.code) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.by_name)) }
+                        FilledTonalButton({ onManual(state.code) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.manual)) }
                         TextButton(onClose) { Text(stringResource(R.string.cancel)) }
-                        Button({ onSearch(state.code) }) { Text(stringResource(R.string.by_name)) }
                     }
                 }
                 is Scan.Offline -> {

@@ -28,6 +28,9 @@ class Collection(
         return disc.copy(id = id).also(::fetchCover)
     }
 
+    /** Changes a disc and its tracks. */
+    suspend fun update(album: Album) = dao.update(album)
+
     /** The whole collection, tracks included. */
     suspend fun albums(): List<Album> = dao.albums()
 
@@ -36,10 +39,13 @@ class Collection(
      *
      * @return how many were added, and how many were already here
      */
-    suspend fun addAll(albums: List<Album>): Pair<Int, Int> {
+    suspend fun addAll(albums: List<Backup.Entry>): Pair<Int, Int> {
         val known = dao.albums().map { key(it.disc) }.toMutableSet()
-        val new = albums.filter { known.add(key(it.disc)) }
-        dao.addAll(new.map { if (it.disc.addedAt > 0) it else it.copy(disc = it.disc.copy(addedAt = clock())) })
+        val new = albums.filter { known.add(key(it.album.disc)) }
+        dao.addAll(new.map { (album, photo) ->
+            val added = album.disc.addedAt.takeIf { it > 0 } ?: clock()
+            album.copy(disc = album.disc.copy(addedAt = added, photo = photo?.let(covers::savePhoto)))
+        })
         scope.launch { tidyCovers() }
         return new.size to albums.size - new.size
     }

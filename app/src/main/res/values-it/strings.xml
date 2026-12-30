@@ -52,7 +52,7 @@
     <string name="choose_title">Qual è il tuo?</string>
     <string name="choose_detail">Più edizioni usano questo codice a barre.</string>
     <string name="not_found_title">Questo codice non è nell\'archivio</string>
-    <string name="not_found_detail">Capita con i dischi più vecchi o rari. Prova a cercarlo per nome.</string>
+    <string name="not_found_detail">Capita con i dischi più vecchi o rari. Cercalo per nome, o inseriscilo a mano.</string>
     <string name="offline_title">Non riesco a raggiungere l\'archivio</string>
     <string name="offline_detail">Controlla la connessione, o aspetta un momento: a volte l’archivio è sovraccarico.</string>
 
@@ -63,7 +63,7 @@
     <string name="title">Titolo</string>
     <string name="artist">Artista</string>
     <string name="year">Anno</string>
-    <string name="save">Aggiungi alla collezione</string>
+    <string name="save">Salva</string>
 
     <string name="no_tracks">Per questo disco non c\'è l\'elenco delle tracce.</string>
     <string name="side">Lato %1$s</string>
@@ -129,4 +129,27 @@
         <item quantity="many">%d li avevi già.</item>
         <item quantity="other">%d li avevi già.</item>
     </plurals>
+
+    <string name="edit">Modifica</string>
+    <string name="add">Aggiungi</string>
+    <string name="cover">Copertina</string>
+    <string name="cover_take">Scatta una foto</string>
+    <string name="cover_pick">Dalla galleria</string>
+    <string name="cover_remove">Togli la foto</string>
+    <string name="cover_failed">Questa immagine non si può usare. Provane un\'altra.</string>
+    <string name="crop_hint">Sposta e ingrandisci la foto finché la copertina riempie il riquadro.</string>
+    <string name="crop_done">Usa questa</string>
+    <string name="tracks">Tracce</string>
+    <string name="tracks_hint">Una alla volta, oppure incolla l\'elenco intero: ogni riga diventa una traccia.</string>
+    <string name="track_add">Aggiungi una traccia</string>
+    <string name="track_title">Titolo della traccia %1$s</string>
+    <string name="track_length">Durata della traccia %1$s</string>
+    <string name="track_remove">Togli la traccia %1$s</string>
+    <string name="side_add">Aggiungi il lato %1$s</string>
+    <string name="disc_add">Aggiungi il disco %1$d</string>
+    <string name="side_remove">Togli questo lato</string>
+    <string name="no_tracks_add">Scrivi le tracce</string>
+    <string name="discard_title">Vuoi uscire senza salvare?</string>
+    <string name="discard">Esci</string>
+    <string name="keep_writing">Continua a scrivere</string>
 </resources>

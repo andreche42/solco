@@ -1,5 +1,6 @@
 package io.github.andreche42.solco.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -12,6 +13,7 @@ import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 enum class Format { VINYL, CD }
@@ -22,6 +24,7 @@ enum class Format { VINYL, CD }
  * @param releaseId the edition on MusicBrainz, or null when it was entered by hand
  * @param groupId the album on MusicBrainz, whatever the edition
  * @param formatName the exact kind, such as 12" Vinyl
+ * @param photo a cover of the owner's, instead of the archive's; see [Covers.photo]
  */
 @Entity(tableName = "discs", indices = [Index("barcode"), Index("releaseId")])
 data class Disc(
@@ -38,6 +41,7 @@ data class Disc(
     val releaseId: String? = null,
     val groupId: String? = null,
     val addedAt: Long = 0,
+    val photo: String? = null,
 )
 
 /**
@@ -102,12 +106,25 @@ abstract class DiscDao {
         return id
     }
 
+    @Update
+    protected abstract suspend fun change(disc: Disc)
+
+    @Query("DELETE FROM tracks WHERE discId = :id")
+    protected abstract suspend fun deleteTracks(id: Long)
+
+    @Transaction
+    open suspend fun update(album: Album) {
+        change(album.disc)
+        deleteTracks(album.disc.id)
+        insert(album.tracks.map { it.copy(id = 0, discId = album.disc.id) })
+    }
+
     /** All of them or, if something goes wrong, none. */
     @Transaction
     open suspend fun addAll(albums: List<Album>) = albums.forEach { add(it) }
 }
 
-@Database(entities = [Disc::class, Track::class], version = 1)
+@Database(entities = [Disc::class, Track::class], version = 2, autoMigrations = [AutoMigration(1, 2)])
 abstract class SolcoDatabase : RoomDatabase() {
     abstract fun discs(): DiscDao
 }

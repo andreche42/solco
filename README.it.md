@@ -36,7 +36,8 @@ Niente da scegliere e niente da scrivere: il disco riconosciuto entra subito nel
 - **Vinile o CD** lo capisce da solo.
 - Se due edizioni diverse usano lo stesso codice, ti chiede qual è la tua.
 - Se il disco ce l'hai già, te lo dice invece di aggiungerlo due volte.
-- Niente codice a barre? **Cercalo per nome**, o inseriscilo a mano.
+- Niente codice a barre? **Cercalo per nome**.
+- Non è nell'archivio? **Scrivilo tu**: la copertina con una tua foto, la tracklist lato per lato (puoi anche incollarla intera), etichetta, anno e il resto. Ogni disco si può modificare anche dopo.
 
 </td>
 </tr>
@@ -94,7 +95,7 @@ Serve un telefono con **Android 8** o più recente.
 
 La collezione sta sul telefono e nel suo backup Android. Solco non ha account, pubblicità né un suo server.
 
-Su internet manda solo i codici a barre e i nomi che cerchi, a [MusicBrainz](https://musicbrainz.org), e chiede le copertine al [Cover Art Archive](https://coverartarchive.org). Quando ascolti un'anteprima li manda anche ad Apple, da cui arriva la musica. Quando lo apri chiede a GitHub se è uscita una versione nuova: puoi spegnerlo nelle impostazioni. Le immagini della fotocamera non vengono salvate né inviate. Le legge sul telefono [ML Kit](https://developers.google.com/ml-kit) di Google, che può mandare a Google statistiche d'uso.
+Su internet manda solo i codici a barre e i nomi che cerchi, a [MusicBrainz](https://musicbrainz.org), e chiede le copertine al [Cover Art Archive](https://coverartarchive.org). Quando ascolti un'anteprima li manda anche ad Apple, da cui arriva la musica. Le copertine che fotografi restano sul telefono, e nei file che esporti. Quando lo apri chiede a GitHub se è uscita una versione nuova: puoi spegnerlo nelle impostazioni. Le immagini della fotocamera non vengono salvate né inviate. Le legge sul telefono [ML Kit](https://developers.google.com/ml-kit) di Google, che può mandare a Google statistiche d'uso.
 
 ## 🛠️ Compilala da te
 

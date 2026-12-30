@@ -52,7 +52,7 @@
     <string name="choose_title">Which one is yours?</string>
     <string name="choose_detail">More than one release uses this barcode.</string>
     <string name="not_found_title">This code isn\'t in the archive</string>
-    <string name="not_found_detail">It happens with older or rarer discs. Look for it by name instead.</string>
+    <string name="not_found_detail">It happens with older or rarer discs. Look for it by name, or enter it by hand.</string>
     <string name="offline_title">Can\'t reach the archive</string>
     <string name="offline_detail">Check your connection, or wait a moment: at times the archive is overloaded.</string>
 
@@ -63,7 +63,7 @@
     <string name="title">Title</string>
     <string name="artist">Artist</string>
     <string name="year">Year</string>
-    <string name="save">Add to collection</string>
+    <string name="save">Save</string>
 
     <string name="no_tracks">There is no track list for this disc.</string>
     <string name="side">Side %1$s</string>
@@ -127,4 +127,27 @@
         <item quantity="one">You already had %d.</item>
         <item quantity="other">You already had %d.</item>
     </plurals>
+
+    <string name="edit">Edit</string>
+    <string name="add">Add</string>
+    <string name="cover">Cover</string>
+    <string name="cover_take">Take a photo</string>
+    <string name="cover_pick">From the gallery</string>
+    <string name="cover_remove">Remove the photo</string>
+    <string name="cover_failed">This picture can\'t be used. Try another one.</string>
+    <string name="crop_hint">Move and pinch the picture until the cover fills the frame.</string>
+    <string name="crop_done">Use it</string>
+    <string name="tracks">Tracks</string>
+    <string name="tracks_hint">One by one, or paste a whole list: each line becomes a track.</string>
+    <string name="track_add">Add a track</string>
+    <string name="track_title">Title of track %1$s</string>
+    <string name="track_length">Length of track %1$s</string>
+    <string name="track_remove">Remove track %1$s</string>
+    <string name="side_add">Add side %1$s</string>
+    <string name="disc_add">Add disc %1$d</string>
+    <string name="side_remove">Remove this side</string>
+    <string name="no_tracks_add">Write the tracks</string>
+    <string name="discard_title">Leave without saving?</string>
+    <string name="discard">Leave</string>
+    <string name="keep_writing">Keep writing</string>
 </resources>
