@@ -152,4 +152,19 @@
     <string name="discard_title">Vuoi uscire senza salvare?</string>
     <string name="discard">Esci</string>
     <string name="keep_writing">Continua a scrivere</string>
+
+    <string name="news">Novità</string>
+    <string name="news_close">Ho capito</string>
+    <string-array name="news_0_4_0">
+        <item>Le novità: dopo ogni aggiornamento vedi cosa è cambiato. Le ritrovi nelle impostazioni.</item>
+    </string-array>
+    <string-array name="news_0_3_0">
+        <item>Dischi scritti da te: se l\'archivio non li conosce aggiungi tu copertina, tracce e il resto.</item>
+        <item>Modifica: dal menu di un disco correggi quello che vuoi, o metti una tua foto.</item>
+    </string-array>
+    <string-array name="news_0_2_0">
+        <item>Anteprime: tocca una canzone per ascoltarne un pezzo.</item>
+        <item>Esporta e importa: la collezione sta in un file, da tenere o portare su un altro telefono.</item>
+        <item>Aggiornamenti: Solco li cerca solo quando lo apri.</item>
+    </string-array>
 </resources>

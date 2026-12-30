@@ -20,6 +20,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -104,6 +106,8 @@ fun Navigation(controller: NavHostController = rememberNavController()) {
                 page("settings") { SettingsScreen(back) }
                 page("disc/{id}", "id") { DiscScreen(id = it!!.toLong(), onBack = back, onEdit = { controller.navigate("edit/$it") { launchSingleTop = true } }) }
             }
+            val news by app.changelog.news.collectAsStateWithLifecycle()
+            if (news.isNotEmpty()) ChangelogSheet(news, app.changelog::told)
             // Above the button to scan.
             Box(Modifier.fillMaxSize()) {
                 SnackbarHost(removed.snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))

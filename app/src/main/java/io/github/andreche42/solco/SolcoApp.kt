@@ -34,6 +34,7 @@ class SolcoApp : Application(), SingletonImageLoader.Factory {
         Collection(database.discs(), covers, scope)
     }
 
+    val changelog by lazy { Changelog(this) }
     val updateNews by lazy { UpdateNews(this, Updates(http)) }
 
     override fun onCreate() {

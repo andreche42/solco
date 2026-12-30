@@ -22,6 +22,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.andreche42.solco.BuildConfig
+import io.github.andreche42.solco.Changelog
 import io.github.andreche42.solco.R
 
 @Composable
@@ -61,6 +66,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
                 Paragraph(stringResource(R.string.privacy_title), stringResource(R.string.privacy_detail))
+                var news by rememberSaveable { mutableStateOf(false) }
+                TextButton({ news = true }, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.news)) }
+                if (news) ChangelogSheet(Changelog.ALL) { news = false }
                 Text(
                     stringResource(R.string.version, BuildConfig.VERSION_NAME),
                     Modifier.fillMaxWidth().padding(12.dp),

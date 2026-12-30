@@ -71,7 +71,7 @@ Discs peek out of their sleeves, black or silver: you can tell vinyls from CDs a
 - Filter by format, search, and sort by artist, title, year or last added.
 - **Material You**: the colors come from your wallpaper, in light and dark.
 - The collection **stays on the phone** and opens without a connection. **Export** it to a file and **import** it on another phone.
-- When a new version is out you get **just a notification**: the app never downloads or installs anything by itself.
+- When a new version is out you get **just a notification**: the app never downloads or installs anything by itself. After an update it tells you **what's new**.
 - In English and Italian.
 
 </td>

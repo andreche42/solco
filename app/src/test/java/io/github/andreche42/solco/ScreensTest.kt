@@ -34,6 +34,7 @@ import io.github.andreche42.solco.data.Found
 import io.github.andreche42.solco.data.Track
 import io.github.andreche42.solco.data.grooves
 import io.github.andreche42.solco.data.sides
+import io.github.andreche42.solco.ui.ChangelogContent
 import io.github.andreche42.solco.ui.CropContent
 import io.github.andreche42.solco.ui.DiscContent
 import io.github.andreche42.solco.ui.EditContent
@@ -145,6 +146,9 @@ class ScreensTest {
     }
     @Test fun editing() = edit("edit", Draft.of(album).copy(photo = "x"), false)
     @Test fun byHand() = edit("by-hand", Draft(), true)
+    @Test fun changelog() = shoot("changelog") {
+        androidx.compose.material3.Surface { ChangelogContent(Changelog.ALL) {} }
+    }
     @Test fun crop() = shoot("crop") {
         CropContent(BitmapFactory.decodeFile((cover("luce").first() as File).path), {}, {})
     }

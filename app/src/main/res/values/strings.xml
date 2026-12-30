@@ -150,4 +150,19 @@
     <string name="discard_title">Leave without saving?</string>
     <string name="discard">Leave</string>
     <string name="keep_writing">Keep writing</string>
+
+    <string name="news">What\'s new</string>
+    <string name="news_close">Got it</string>
+    <string-array name="news_0_4_0">
+        <item>What\'s new: after every update you see what changed. It\'s in the settings too.</item>
+    </string-array>
+    <string-array name="news_0_3_0">
+        <item>Discs written by you: if the archive doesn\'t know them, add the cover, the tracks and the rest yourself.</item>
+        <item>Edit: from the menu of a disc you can correct anything, or use your own photo.</item>
+    </string-array>
+    <string-array name="news_0_2_0">
+        <item>Previews: tap a song to hear a bit of it.</item>
+        <item>Export and import: your collection fits in a file, to keep or to take to another phone.</item>
+        <item>Updates: Solco looks for them only when you open it.</item>
+    </string-array>
 </resources>

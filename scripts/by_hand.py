@@ -2,7 +2,19 @@
 import sys
 import time
 
-from device import adb, find, own_log, shoot, show, start, tap
+from device import APP, adb, find, own_log, shoot, show, start, tap
+
+# Installed twice it counts as updated, so it tells what's new. Only once.
+adb('install', '-r', sys.argv[1])
+time.sleep(2)
+adb('install', '-r', sys.argv[1])
+adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+find("What's new", 120)
+time.sleep(2)
+shoot('0-news')
+show('0-news')
+tap('Got it')
+adb('shell', 'am', 'force-stop', APP)
 
 start()
 find('Frame the barcode on the back')

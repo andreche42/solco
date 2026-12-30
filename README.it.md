@@ -69,7 +69,7 @@ I dischi spuntano dalle copertine, neri o argentati: distingui vinili e CD a col
 - Filtra per formato, cerca, ordina per artista, titolo, anno o ultimi aggiunti.
 - **Material You**: i colori sono quelli del tuo sfondo, in chiaro e in scuro.
 - La collezione **resta sul telefono** e si apre anche senza connessione. Puoi **esportarla** in un file e **importarla** su un altro telefono.
-- Quando esce una versione nuova ti arriva **solo una notifica**: l'app non scarica né installa niente da sola.
+- Quando esce una versione nuova ti arriva **solo una notifica**: l'app non scarica né installa niente da sola. Dopo un aggiornamento ti mostra le **novità**.
 - In italiano e in inglese.
 
 </td>
