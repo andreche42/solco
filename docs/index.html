@@ -1,141 +1,653 @@
 <!doctype html>
-<html lang="it" data-lang="it">
+<html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solco: la tua collezione di vinili e CD</title>
-<meta name="description" content="Inquadra il codice a barre: Solco riconosce il disco, capisce se è un vinile o un CD e lo mette sul tuo scaffale. App Android.">
-<link rel="canonical" href="https://andreche42.github.io/solco/">
-<link rel="icon" href="images/logo.svg" type="image/svg+xml">
-<meta name="theme-color" content="#FFE9E1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A110F" media="(prefers-color-scheme: dark)">
-<meta property="og:type" content="website">
+<title>Solco — La tua collezione di vinili e CD</title>
+<meta name="description" content="Inquadri il codice a barre, Solco riconosce l'album, capisce se è un vinile o un CD e lo mette sul tuo scaffale. App Android, in arrivo.">
 <meta property="og:title" content="Solco">
 <meta property="og:description" content="La tua collezione di vinili e CD, un codice a barre alla volta.">
-<meta property="og:url" content="https://andreche42.github.io/solco/">
-<meta property="og:image" content="https://andreche42.github.io/solco/images/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<script>
-  // Before anything is drawn, so that the page never shows in the wrong language first.
-  (() => {
-    let saved = null
-    try { saved = localStorage.getItem('language') } catch {}
-    const language = saved || ((navigator.language || 'it').startsWith('it') ? 'it' : 'en')
-    document.documentElement.lang = document.documentElement.dataset.lang = language
-  })()
-</script>
-<link rel="stylesheet" href="style.css">
+<meta property="og:image" content="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/og.jpg">
+<meta name="theme-color" content="#2b1712">
+<link rel="icon" href="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --peach:#ffdbcf; --peach-2:#ffe9df; --orange:#ff8a5b; --orange-deep:#e85d26;
+  --brown:#2b1712; --brown-2:#452a20; --ink:#331d15; --muted:#7a5a4d;
+  --bg:#fff6f1; --card:#ffffff; --line:#f0d5c6; --chip:#ffe4d6;
+  --shadow:0 18px 40px rgba(90,40,15,.14);
+  --radius:22px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1d100b; --card:#2b1a13; --ink:#ffe9df; --muted:#c9a18d;
+    --line:#4a2c1f; --chip:#3a2117; --peach:#3a2117; --peach-2:#2b1a13;
+    --shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Figtree",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3{font-family:"Bricolage Grotesque","Figtree",sans-serif;line-height:1.08;letter-spacing:-.01em}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.sec-title{font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:800;margin-bottom:12px}
+.sec-sub{color:var(--muted);font-size:1.08rem;max-width:640px;margin-bottom:36px}
+
+/* reveal: rise once, alternating tilt, icon pop */
+.rise{opacity:0;transform:translateY(34px) rotate(var(--tilt,0deg));transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
+.rise.in{opacity:1;transform:translateY(0) rotate(0deg)}
+.rise .pop{transform:scale(.4);transition:transform .55s cubic-bezier(.34,1.8,.5,1) .15s}
+.rise.in .pop{transform:scale(1)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rise,.rise .pop{opacity:1;transform:none;transition:none}
+  .disc.spinning{animation:none!important}
+}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.35rem;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:10px}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{text-decoration:none;font-weight:600;color:var(--muted);padding:10px 12px;border-radius:12px;min-height:40px;display:inline-flex;align-items:center}
+.nav-links a:hover{color:var(--ink);background:var(--chip)}
+.lang{display:flex;background:var(--chip);border-radius:999px;padding:3px;margin-left:6px}
+.lang button{border:0;background:transparent;font:inherit;font-weight:700;font-size:.85rem;color:var(--muted);padding:7px 13px;border-radius:999px;cursor:pointer;min-height:36px;min-width:44px}
+.lang button.on{background:var(--brown);color:#ffe9df}
+@media (prefers-color-scheme:dark){.lang button.on{background:var(--orange);color:#2b1712}}
+@media (max-width:760px){.nav-links{display:none}.lang{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;padding:64px 0 84px;background:
+  radial-gradient(560px 560px at 88% -10%,color-mix(in srgb,var(--orange) 26%,transparent),transparent 65%),
+  linear-gradient(180deg,var(--peach-2),var(--bg))}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.88rem;box-shadow:var(--shadow)}
+.badge .dot{width:9px;height:9px;border-radius:50%;background:var(--orange-deep)}
+.hero h1{font-size:clamp(2.5rem,6vw,4.1rem);font-weight:800;margin:22px 0 18px}
+.hero h1 em{font-style:normal;color:var(--orange-deep)}
+.hero p.lead{font-size:1.18rem;color:var(--muted);max-width:520px;margin-bottom:30px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 24px;min-height:52px;font-size:1rem;border:2px solid transparent;cursor:pointer;font-family:inherit}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-main{background:var(--brown);color:#ffe9df}
+.btn-main:hover{background:var(--brown-2)}
+@media (prefers-color-scheme:dark){.btn-main{background:var(--orange);color:#2b1712}.btn-main:hover{background:#ffa077}}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{background:var(--card)}
+.hero-note{margin-top:16px;color:var(--muted);font-size:.94rem;display:flex;gap:8px;align-items:center}
+.hero-note svg{width:18px;height:18px;flex:none}
+.phones{position:relative;min-height:520px}
+.phones .shot{position:absolute;width:min(272px,58%);border-radius:34px;box-shadow:var(--shadow)}
+.phones .shot.main{right:16%;top:0;z-index:2;transform:rotate(2deg)}
+.phones .shot.back{left:0;top:64px;transform:rotate(-5deg);opacity:.96}
+.hero-disc{position:absolute;right:-30px;bottom:-16px;width:190px;height:190px;border-radius:50%;z-index:3;
+  background:repeating-radial-gradient(circle,#241210 0 3px,#33201a 3px 5px);box-shadow:var(--shadow);
+  display:grid;place-items:center}
+.hero-disc::before{content:"";width:74px;height:74px;border-radius:50%;background:var(--orange)}
+.hero-disc::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--peach)}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .phones{min-height:470px;max-width:440px;margin:0 auto;width:100%}
+  .hero-disc{width:140px;height:140px;right:0}
+}
+
+/* steps + features */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:860px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 6px 20px rgba(90,40,15,.06)}
+.card h3{font-size:1.22rem;margin:16px 0 8px}
+.card p{color:var(--muted)}
+.icon{width:54px;height:54px;border-radius:16px;background:var(--peach);display:grid;place-items:center;color:var(--orange-deep)}
+.icon svg{width:27px;height:27px}
+.step-num{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--orange-deep);font-size:.95rem;letter-spacing:.06em}
+.card ul{list-style:none;margin-top:12px;display:grid;gap:9px}
+.card ul li{display:flex;gap:10px;color:var(--muted)}
+.card ul li svg{width:19px;height:19px;flex:none;color:var(--orange-deep);margin-top:2px}
+.card ul b{color:var(--ink)}
+
+/* split sections */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.split .shot{width:min(320px,80%);margin:0 auto;border-radius:36px;box-shadow:var(--shadow)}
+.feat-list{list-style:none;display:grid;gap:16px;margin-top:22px}
+.feat-list li{display:flex;gap:14px}
+.feat-list .icon{width:46px;height:46px;border-radius:14px;flex:none}
+.feat-list .icon svg{width:23px;height:23px}
+.feat-list b{display:block}
+.feat-list span{color:var(--muted)}
+
+/* turntable */
+.dark{background:var(--brown);color:#ffe9df;border-radius:36px;margin:0 14px;padding:64px 0}
+.dark .sec-sub{color:#d8b3a1}
+.tt-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media (max-width:860px){.tt-grid{grid-template-columns:1fr}}
+.plinth{position:relative;overflow:hidden;background:#3a2117;border:1px solid #553425;border-radius:28px;padding:30px;box-shadow:var(--shadow)}
+.disc{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:0 auto;border-radius:50%;
+  background:repeating-radial-gradient(circle,#17100e 0 3px,#2a1c17 3px 5px);
+  box-shadow:0 24px 50px rgba(0,0,0,.5),inset 0 0 0 6px #0f0a08}
+.disc .label{position:absolute;inset:31%;border-radius:50%;overflow:hidden}
+.disc .label img{width:100%;height:100%;object-fit:cover}
+.disc::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:#ffdbcf;transform:translate(-50%,-50%)}
+.disc.spinning{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arm{position:absolute;top:22px;right:26px;width:150px;height:190px;transform-origin:118px 32px;transform:rotate(var(--arm,-32deg));transition:transform 1s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.tt-controls{display:flex;align-items:center;gap:16px;margin-top:26px;justify-content:center}
+.play-btn{width:62px;height:62px;border-radius:50%;border:0;background:var(--orange);color:#2b1712;display:grid;place-items:center;cursor:pointer;flex:none}
+.play-btn svg{width:26px;height:26px}
+.now{font-weight:700}
+.now small{display:block;color:#d8b3a1;font-weight:500}
+.tracks{list-style:none;display:grid;gap:10px;margin-top:8px}
+.tracks button{width:100%;display:flex;align-items:center;gap:16px;text-align:left;font:inherit;color:#ffe9df;background:#3a2117;border:1px solid #553425;border-radius:16px;padding:15px 18px;cursor:pointer;min-height:54px}
+.tracks button:hover{border-color:var(--orange)}
+.tracks button.on{background:var(--orange);color:#2b1712;border-color:var(--orange);font-weight:700}
+.tracks .no{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;opacity:.75}
+.tracks .dur{margin-left:auto;opacity:.75;font-variant-numeric:tabular-nums}
+.tt-note{color:#d8b3a1;font-size:.94rem;margin-top:18px}
+
+/* shelf */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.filters button{font:inherit;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:44px}
+.filters button.on{background:var(--brown);color:#ffe9df;border-color:var(--brown)}
+@media (prefers-color-scheme:dark){.filters button.on{background:var(--orange);color:#2b1712;border-color:var(--orange)}}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 20px}
+@media (max-width:860px){.shelf{grid-template-columns:repeat(2,1fr)}}
+.album.hide{display:none}
+.album .cover-wrap{position:relative;margin-bottom:12px}
+.album .cover{position:relative;z-index:2;width:88%;border-radius:14px;box-shadow:0 12px 26px rgba(90,40,15,.2);aspect-ratio:1;object-fit:cover}
+.album .peek{position:absolute;z-index:1;right:0;top:6%;width:78%;aspect-ratio:1;border-radius:50%;
+  background:repeating-radial-gradient(circle,#1c1210 0 3px,#2e201b 3px 5px)}
+.album.cd .peek{background:conic-gradient(from 210deg,#cfd8dc,#f5f7f8,#b8c4c9,#eef3f5,#aebec4,#f5f7f8,#cfd8dc)}
+.album b{display:block;font-size:1.02rem}
+.album span{color:var(--muted);font-size:.94rem}
+.album .fmt{display:inline-block;margin-top:6px;background:var(--chip);border-radius:999px;padding:2px 11px;font-size:.8rem;font-weight:700;color:var(--orange-deep)}
+.caption{color:var(--muted);font-size:.92rem;margin-top:26px}
+
+/* gallery */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media (max-width:860px){.shots{grid-template-columns:1fr;max-width:340px;margin:0 auto}}
+.shots figure{text-align:center}
+.shots img{border-radius:32px;box-shadow:var(--shadow);width:100%}
+.shots figcaption{margin-top:14px;color:var(--muted);font-weight:600}
+
+/* privacy + cta */
+.privacy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.privacy-grid{grid-template-columns:1fr}}
+.cta-band{background:linear-gradient(135deg,#ffdbcf,#ffb08c);border-radius:36px;margin:0 14px 72px;padding:60px 24px;text-align:center;color:#331d15}
+.cta-band img{width:76px;height:76px;border-radius:20px;margin:0 auto 20px}
+.cta-band h2{font-size:clamp(2rem,5vw,3rem);font-weight:800;margin-bottom:12px}
+.cta-band p{max-width:540px;margin:0 auto 28px;color:#6b4230;font-size:1.08rem}
+.cta-band .btn-main{background:#2b1712;color:#ffe9df}
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--muted);font-size:.94rem}
+.foot{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.foot a{font-weight:600;text-decoration:none;padding:8px 0;display:inline-block}
+.foot a:hover{color:var(--orange-deep)}
+.foot .spacer{flex:1}
+</style>
 </head>
 <body>
+
 <header>
-  <a class="brand" href="#top"><img src="images/logo.svg" alt="" width="40" height="40">Solco</a>
-  <nav>
-    <button id="language" type="button"><span lang="it" aria-label="Switch to English">EN</span><span lang="en" aria-label="Passa all'italiano">IT</span></button>
-    <a class="pill" href="https://github.com/andreche42/solco">GitHub</a>
-  </nav>
+  <div class="wrap nav">
+    <a class="brand" href="#"><img src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/logo.svg" alt="">Solco</a>
+    <nav class="nav-links">
+      <a href="#come" data-i18n="nav_how">Come funziona</a>
+      <a href="#giradischi" data-i18n="nav_tt">Giradischi</a>
+      <a href="#scaffale" data-i18n="nav_shelf">Scaffale</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button id="lang-it" class="on" type="button">IT</button>
+      <button id="lang-en" type="button">EN</button>
+    </div>
+  </div>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <div class="words">
-      <h1><span lang="it">Metti su<br>un disco.</span><span lang="en">Put a<br>record on.</span></h1>
-      <p class="lead">
-        <span lang="it">Inquadra il codice a barre: Solco riconosce l'album, capisce da solo se è un vinile o un CD e lo mette sul tuo scaffale.</span>
-        <span lang="en">Point your phone at the barcode: Solco recognizes the album, tells a vinyl from a CD, and puts it on your shelf.</span>
-      </p>
-      <p class="soon">
-        <span lang="it">App per Android 8 e successivi. In arrivo.</span>
-        <span lang="en">For Android 8 and later. Coming soon.</span>
-      </p>
-      <a class="button" href="https://github.com/andreche42/solco#readme"><span lang="it">Seguila su GitHub</span><span lang="en">Follow it on GitHub</span></a>
-    </div>
-
-    <div class="player">
-      <div class="deck" id="deck">
-        <div class="platter"></div>
-        <div class="disc" id="disc"><div class="face" id="face"></div><div class="light"></div></div>
-        <svg class="arm" viewBox="0 0 1280 1000" aria-hidden="true">
-          <circle class="base" cx="1130" cy="170" r="105"/>
-          <g id="arm">
-            <rect class="metal" x="1015" y="138" width="85" height="64" rx="18"/>
-            <path class="shaft" d="M1080 170H1730"/>
-            <rect class="head" x="1705" y="142" width="105" height="56" rx="16"/>
-          </g>
-          <circle class="metal" cx="1130" cy="170" r="45"/><circle class="screw" cx="1130" cy="170" r="18"/>
-        </svg>
-        <output class="display" id="display">01</output>
-        <button class="play" id="play" type="button"></button>
+<main>
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><span class="dot"></span><span data-i18n="badge">In arrivo · Android 8 o più recente</span></span>
+      <h1 data-i18n-html="h1">La tua collezione di vinili e CD, <em>un codice a barre alla volta.</em></h1>
+      <p class="lead" data-i18n="lead">Inquadri il codice a barre: Solco capisce quale album è e se è un vinile o un CD, trova copertina e tracce e lo mette sul tuo scaffale. Poi lo tocchi, e il disco comincia a girare.</p>
+      <div class="cta-row">
+        <a class="btn btn-main" href="https://github.com/andreche42/solco" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36.78 1.06 0 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span data-i18n="cta_github">Seguila su GitHub</span>
+        </a>
+        <a class="btn btn-ghost" href="#come" data-i18n="cta_how">Guarda come funziona</a>
       </div>
-      <div class="now">
-        <div><strong id="title"></strong><span id="artist"></span></div>
-        <span class="badge" id="badge"></span>
+      <p class="hero-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        <span data-i18n="hero_note">Non è ancora uscita: niente da scaricare per ora, ma puoi seguirne lo sviluppo.</span>
+      </p>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <img class="shot back" data-shot="scan-added" src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/it/scan-added.webp" alt="">
+      <img class="shot main" data-shot="vinyl" src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/it/vinyl.webp" alt="">
+      <div class="hero-disc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- COME FUNZIONA -->
+<section id="come">
+  <div class="wrap">
+    <h2 class="sec-title rise" data-i18n="how_title">Scansiona e basta</h2>
+    <p class="sec-sub rise" data-i18n="how_sub">Niente da scegliere e niente da scrivere: il disco riconosciuto entra subito nella collezione, e puoi già passare al prossimo.</p>
+    <div class="grid3">
+      <article class="card rise" style="--tilt:-1.4deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M11 8v8M14 8v8M17 8v8"/></svg></div>
+        <p class="step-num" style="margin-top:16px">01</p>
+        <h3 data-i18n="step1_t">Inquadra il codice</h3>
+        <p data-i18n="step1_p">Punta la fotocamera sul codice a barre del disco. Le immagini restano sul telefono: non vengono salvate né inviate.</p>
+      </article>
+      <article class="card rise" style="--tilt:1.4deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9"/></svg></div>
+        <p class="step-num" style="margin-top:16px">02</p>
+        <h3 data-i18n="step2_t">Solco lo riconosce</h3>
+        <p data-i18n="step2_p">Capisce da solo se è un vinile o un CD e trova copertina, tracce, etichetta, anno e numero di catalogo.</p>
+      </article>
+      <article class="card rise" style="--tilt:-1.4deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h2v16H6a2 2 0 0 1-2-2Z"/><path d="M10 20V4h4v16"/><path d="m16.5 5.5 3.8 1-3.4 13.5-3.8-1z"/></svg></div>
+        <p class="step-num" style="margin-top:16px">03</p>
+        <h3 data-i18n="step3_t">Finisce sullo scaffale</h3>
+        <p data-i18n="step3_p">Il disco entra nella tua collezione, con la copertina e il disco che spunta. Pronto per il prossimo.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- COSA SA FARE -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-title rise" data-i18n="feat_title">Cosa sa fare</h2>
+    <p class="sec-sub rise" data-i18n="feat_sub">Piccola, curata e pensata per chi i dischi li tiene davvero sullo scaffale.</p>
+    <div class="grid3">
+      <article class="card rise" style="--tilt:1.2deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M17 6v12M20 6v12"/></svg></div>
+        <h3 data-i18n="f1_t">Vinile o CD, lo capisce lui</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="f1_a">Se due edizioni usano lo <b>stesso codice</b>, ti chiede qual è la tua.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="f1_b">Se il disco ce l'hai già, <b>te lo dice</b> invece di aggiungerlo due volte.</span></li>
+        </ul>
+      </article>
+      <article class="card rise" style="--tilt:-1.2deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3 data-i18n="f2_t">Niente codice? Nessun problema</h3>
+        <p data-i18n="f2_p">Cerca l'album per nome, oppure inseriscilo a mano: anche i dischi senza codice a barre trovano posto sullo scaffale.</p>
+      </article>
+      <article class="card rise" style="--tilt:1.2deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6h1.9c3 0 5.7-2.5 5.7-5.6C22 5.6 17.5 2 12 2Z"/></svg></div>
+        <h3 data-i18n="f3_t">Material You</h3>
+        <p data-i18n="f3_p">I colori sono quelli del tuo sfondo, in chiaro e in scuro. L'app sembra fatta apposta per il tuo telefono, perché lo è.</p>
+      </article>
+      <article class="card rise" style="--tilt:-1.2deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.8M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 3.2-2.2M12 20h.01"/></svg></div>
+        <h3 data-i18n="f4_t">Anche senza connessione</h3>
+        <p data-i18n="f4_p">La collezione resta sul telefono e si apre ovunque: in cantina, in fiera del disco, in aereo.</p>
+      </article>
+      <article class="card rise" style="--tilt:1.2deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+        <h3 data-i18n="f5_t">Aggiornamenti gentili</h3>
+        <p data-i18n="f5_p">Quando esce una versione nuova ti arriva solo una notifica: l'app non scarica né installa niente da sola.</p>
+      </article>
+      <article class="card rise" style="--tilt:-1.2deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+        <h3 data-i18n="f6_t">In italiano e in inglese</h3>
+        <p data-i18n="f6_p">Tutta l'app in due lingue, come questo sito: prova l'interruttore IT / EN in alto.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- GIRADISCHI -->
+<div class="dark" id="giradischi">
+  <div class="wrap tt-grid">
+    <div>
+      <h2 class="sec-title rise" data-i18n="tt_title">Un giradischi vero</h2>
+      <p class="sec-sub rise" style="margin-bottom:0" data-i18n="tt_sub">Ogni album ha il suo disco, con la copertina sull'etichetta. I solchi seguono la durata delle tracce: tocca un brano e la puntina si sposta proprio lì. Passi al lato B e il vinile si gira. I CD hanno la loro superficie stampata, i riflessi e il display con il numero della traccia.</p>
+      <p class="tt-note rise" data-i18n="tt_try">Provalo qui: premi play e tocca un brano.</p>
+      <ul class="tracks rise" id="tracks" style="margin-top:22px"></ul>
+    </div>
+    <div class="plinth rise" style="--tilt:1deg">
+      <div class="disc" id="disc"><div class="label"><img src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/covers/luce.jpg" alt="Luce di marzo — Viola Sarti"></div></div>
+      <svg class="arm" id="arm" viewBox="0 0 150 190" fill="none" aria-hidden="true">
+        <circle cx="118" cy="32" r="24" fill="#553425"/>
+        <circle cx="118" cy="32" r="10" fill="#ff8a5b"/>
+        <path d="M118 32 L52 158" stroke="#d8b3a1" stroke-width="7" stroke-linecap="round"/>
+        <rect x="34" y="150" width="34" height="16" rx="6" transform="rotate(58 51 158)" fill="#ff8a5b"/>
+      </svg>
+      <div class="tt-controls">
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play / Pausa">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg>
+        </button>
+        <div class="now"><span id="nowTitle">Finestre a est</span><small data-i18n="tt_now">Luce di marzo · Viola Sarti · Vinile 12″ · 1974</small></div>
       </div>
-      <ol class="tracks" id="tracks"></ol>
-      <div class="crate" id="crate"></div>
-      <p class="hint">
-        <span lang="it">Scegli un disco, poi tocca una traccia: la puntina va dritta al suo solco.</span>
-        <span lang="en">Pick a disc, then tap a track: the needle goes straight to its groove.</span>
-      </p>
     </div>
-  </section>
+  </div>
+</div>
 
-  <section class="feature">
-    <div class="phone"><img data-shot="scan-added" alt="" width="720" height="1510" loading="lazy"></div>
-    <div>
-      <h2><span lang="it">Un bip, ed è in collezione</span><span lang="en">One beep and it's yours</span></h2>
-      <p>
-        <span lang="it">Non devi scegliere né scrivere niente. Copertina, tracce, anno ed etichetta arrivano da sole, e puoi già passare al disco dopo.</span>
-        <span lang="en">Nothing to pick, nothing to type. Cover, tracks, year and label arrive on their own, and you can already move on to the next disc.</span>
-      </p>
-      <p>
-        <span lang="it">I vinili più vecchi non hanno il codice a barre? Li trovi per nome. E se un disco ce l'hai già, Solco te lo dice.</span>
-        <span lang="en">Older records with no barcode? Find them by name. And if you already own a disc, Solco tells you.</span>
-      </p>
+<!-- SCAFFALE -->
+<section id="scaffale">
+  <div class="wrap">
+    <h2 class="sec-title rise" data-i18n="shelf_title">Il tuo scaffale</h2>
+    <p class="sec-sub rise" data-i18n="shelf_sub">I dischi spuntano dalle copertine, neri o argentati: distingui vinili e CD a colpo d'occhio. Filtra per formato, cerca, ordina per artista, titolo, anno o ultimi aggiunti.</p>
+    <div class="filters rise" role="group" aria-label="Filtro formato">
+      <button type="button" class="on" data-filter="all" data-i18n="flt_all">Tutti</button>
+      <button type="button" data-filter="vinyl" data-i18n="flt_vinyl">Vinili</button>
+      <button type="button" data-filter="cd">CD</button>
     </div>
-  </section>
+    <div class="shelf" id="shelf"></div>
+    <p class="caption" data-i18n="shelf_note">Gli album mostrati in questa pagina sono inventati, copertine comprese.</p>
+  </div>
+</section>
 
-  <section class="feature reverse">
-    <div class="phone"><img data-shot="vinyl" alt="" width="720" height="1510" loading="lazy"></div>
-    <div>
-      <h2><span lang="it">Lato A, lato B</span><span lang="en">Side A, side B</span></h2>
-      <p>
-        <span lang="it">I solchi seguono la durata vera delle tracce. Cambi lato e il vinile si gira. I CD hanno la loro stampa, i riflessi e un display con il numero del brano.</span>
-        <span lang="en">The grooves follow the real length of the tracks. Switch sides and the record flips over. CDs have their print, their reflections and a display with the track number.</span>
-      </p>
+<!-- SCHERMATE -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-title rise" data-i18n="shots_title">Dentro l'app</h2>
+    <p class="sec-sub rise" data-i18n="shots_sub">Schermate vere, disegnate dall'app stessa.</p>
+    <div class="shots">
+      <figure class="rise" style="--tilt:-1.2deg">
+        <img data-shot="scan-added" src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/it/scan-added.webp" alt="" data-alt="alt_scan">
+        <figcaption data-i18n="shot1">Riconosciuto e aggiunto, pronto per il prossimo</figcaption>
+      </figure>
+      <figure class="rise" style="--tilt:1.2deg">
+        <img data-shot="cd" src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/it/cd.webp" alt="" data-alt="alt_cd">
+        <figcaption data-i18n="shot2">Il CD sul piatto, con il display della traccia</figcaption>
+      </figure>
+      <figure class="rise" style="--tilt:-1.2deg">
+        <img data-shot="vinyl-dark" src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/it/vinyl-dark.webp" alt="" data-alt="alt_dark">
+        <figcaption data-i18n="shot3">Tema scuro, colori dal tuo sfondo</figcaption>
+      </figure>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="feature">
-    <div class="phone"><img data-shot="home" alt="" width="720" height="1510" loading="lazy"></div>
-    <div>
-      <h2><span lang="it">Uno scaffale con i tuoi colori</span><span lang="en">A shelf in your colors</span></h2>
-      <p>
-        <span lang="it">I dischi spuntano dalle copertine, neri o argentati. I colori dell'app sono quelli del tuo sfondo, in chiaro e in scuro, grazie a Material You.</span>
-        <span lang="en">Discs peek out of their sleeves, black or silver. The app takes its colors from your wallpaper, in light and dark, with Material You.</span>
-      </p>
-      <p>
-        <span lang="it">Filtra, cerca e ordina. Funziona anche senza connessione.</span>
-        <span lang="en">Filter, search and sort. It works without a connection too.</span>
-      </p>
+<!-- PRIVACY -->
+<section id="privacy" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-title rise">Privacy</h2>
+    <p class="sec-sub rise" data-i18n="priv_sub">La collezione sta sul telefono e nel suo backup Android. Solco non ha account, pubblicità né un suo server.</p>
+    <div class="privacy-grid">
+      <article class="card rise" style="--tilt:-1deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg></div>
+        <h3 data-i18n="p1_t">Solo quello che serve</h3>
+        <p data-i18n-html="p1_p">Su internet manda solo i codici a barre e i nomi che cerchi, a <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a>, e chiede le copertine al <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>.</p>
+      </article>
+      <article class="card rise" style="--tilt:1deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <h3 data-i18n="p2_t">La fotocamera resta tua</h3>
+        <p data-i18n="p2_p">Le immagini della fotocamera non vengono salvate né inviate: le legge sul telefono ML Kit di Google, che può mandare a Google statistiche d'uso.</p>
+      </article>
+      <article class="card rise" style="--tilt:1deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></div>
+        <h3 data-i18n="p3_t">Controllo aggiornamenti, se vuoi</h3>
+        <p data-i18n="p3_p">Una volta al giorno chiede a GitHub se è uscita una versione nuova: puoi spegnerlo nelle impostazioni.</p>
+      </article>
+      <article class="card rise" style="--tilt:-1deg">
+        <div class="icon pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg></div>
+        <h3 data-i18n="p4_t">Sul tuo telefono</h3>
+        <p data-i18n="p4_p">Niente account da creare, niente pubblicità, niente server di Solco: i tuoi dischi sono tuoi.</p>
+      </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="privacy">
-    <h2><span lang="it">La collezione resta tua</span><span lang="en">Your collection stays yours</span></h2>
-    <p>
-      <span lang="it">Niente account e niente pubblicità. I dischi stanno sul telefono e nel suo backup Android. Solco manda in rete solo i codici e i nomi che cerchi, a <a href="https://musicbrainz.org">MusicBrainz</a> e al <a href="https://coverartarchive.org">Cover Art Archive</a>, e una volta al giorno chiede a GitHub se c'è una versione nuova. Il lettore di codici è ML Kit di Google, che lavora sul telefono e può mandare a Google statistiche d'uso.</span>
-      <span lang="en">No accounts and no ads. Your discs are kept on the phone and in its Android backup. Solco sends out only the codes and names you look up, to <a href="https://musicbrainz.org">MusicBrainz</a> and the <a href="https://coverartarchive.org">Cover Art Archive</a>, and asks GitHub once a day if there is a new version. The barcode reader is Google's ML Kit, which works on the phone and may send Google usage statistics.</span>
-    </p>
-  </section>
+<!-- CTA -->
+<div class="cta-band rise">
+  <img src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/logo.svg" alt="">
+  <h2 data-i18n="cta_title">In arrivo</h2>
+  <p data-i18n="cta_p">Solco non è ancora uscita e non c'è una versione da scaricare dal Play Store. Serve un telefono con Android 8 o più recente. Seguila su GitHub per sapere quando arriva.</p>
+  <a class="btn btn-main" href="https://github.com/andreche42/solco" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36.78 1.06 0 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+    <span data-i18n="cta_github2">Seguila su GitHub</span>
+  </a>
+</div>
 </main>
 
 <footer>
-  <span lang="it">Gli album in questa pagina sono inventati, copertine comprese.</span>
-  <span lang="en">The albums on this page are invented, covers included.</span>
-  <a href="https://github.com/andreche42/solco"><span lang="it">Codice sorgente</span><span lang="en">Source code</span></a>
+  <div class="wrap foot">
+    <span><b style="color:var(--ink)">Solco</b> · <span data-i18n="foot_tag">La tua collezione di vinili e CD, un codice a barre alla volta.</span></span>
+    <span class="spacer"></span>
+    <a href="https://github.com/andreche42/solco" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a>
+    <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>
+  </div>
+  <div class="wrap" style="margin-top:14px" data-i18n="foot_note">Grazie a MusicBrainz, l'enciclopedia libera della musica, e al Cover Art Archive per le copertine, che appartengono ai rispettivi titolari. Gli album in questa pagina sono inventati, copertine comprese.</div>
 </footer>
-<script src="player.js"></script>
+
+<script>
+var STR = {
+it: {
+  title:"Solco — La tua collezione di vinili e CD",
+  nav_how:"Come funziona", nav_tt:"Giradischi", nav_shelf:"Scaffale",
+  badge:"In arrivo · Android 8 o più recente",
+  h1:'La tua collezione di vinili e CD, <em>un codice a barre alla volta.</em>',
+  lead:"Inquadri il codice a barre: Solco capisce quale album è e se è un vinile o un CD, trova copertina e tracce e lo mette sul tuo scaffale. Poi lo tocchi, e il disco comincia a girare.",
+  cta_github:"Seguila su GitHub", cta_github2:"Seguila su GitHub", cta_how:"Guarda come funziona",
+  hero_note:"Non è ancora uscita: niente da scaricare per ora, ma puoi seguirne lo sviluppo.",
+  how_title:"Scansiona e basta",
+  how_sub:"Niente da scegliere e niente da scrivere: il disco riconosciuto entra subito nella collezione, e puoi già passare al prossimo.",
+  step1_t:"Inquadra il codice", step1_p:"Punta la fotocamera sul codice a barre del disco. Le immagini restano sul telefono: non vengono salvate né inviate.",
+  step2_t:"Solco lo riconosce", step2_p:"Capisce da solo se è un vinile o un CD e trova copertina, tracce, etichetta, anno e numero di catalogo.",
+  step3_t:"Finisce sullo scaffale", step3_p:"Il disco entra nella tua collezione, con la copertina e il disco che spunta. Pronto per il prossimo.",
+  feat_title:"Cosa sa fare", feat_sub:"Piccola, curata e pensata per chi i dischi li tiene davvero sullo scaffale.",
+  f1_t:"Vinile o CD, lo capisce lui",
+  f1_a:'Se due edizioni usano lo <b>stesso codice</b>, ti chiede qual è la tua.',
+  f1_b:"Se il disco ce l'hai già, <b>te lo dice</b> invece di aggiungerlo due volte.",
+  f2_t:"Niente codice? Nessun problema",
+  f2_p:"Cerca l'album per nome, oppure inseriscilo a mano: anche i dischi senza codice a barre trovano posto sullo scaffale.",
+  f3_t:"Material You",
+  f3_p:"I colori sono quelli del tuo sfondo, in chiaro e in scuro. L'app sembra fatta apposta per il tuo telefono, perché lo è.",
+  f4_t:"Anche senza connessione",
+  f4_p:"La collezione resta sul telefono e si apre ovunque: in cantina, in fiera del disco, in aereo.",
+  f5_t:"Aggiornamenti gentili",
+  f5_p:"Quando esce una versione nuova ti arriva solo una notifica: l'app non scarica né installa niente da sola.",
+  f6_t:"In italiano e in inglese",
+  f6_p:"Tutta l'app in due lingue, come questo sito: prova l'interruttore IT / EN in alto.",
+  tt_title:"Un giradischi vero",
+  tt_sub:"Ogni album ha il suo disco, con la copertina sull'etichetta. I solchi seguono la durata delle tracce: tocca un brano e la puntina si sposta proprio lì. Passi al lato B e il vinile si gira. I CD hanno la loro superficie stampata, i riflessi e il display con il numero della traccia.",
+  tt_try:"Provalo qui: premi play e tocca un brano.",
+  tt_now:"Luce di marzo · Viola Sarti · Vinile 12″ · 1974",
+  shelf_title:"Il tuo scaffale",
+  shelf_sub:"I dischi spuntano dalle copertine, neri o argentati: distingui vinili e CD a colpo d'occhio. Filtra per formato, cerca, ordina per artista, titolo, anno o ultimi aggiunti.",
+  flt_all:"Tutti", flt_vinyl:"Vinili", fmt_vinyl:"Vinile", fmt_cd:"CD",
+  shelf_note:"Gli album mostrati in questa pagina sono inventati, copertine comprese.",
+  shots_title:"Dentro l'app", shots_sub:"Schermate vere, disegnate dall'app stessa.",
+  shot1:"Riconosciuto e aggiunto, pronto per il prossimo",
+  shot2:"Il CD sul piatto, con il display della traccia",
+  shot3:"Tema scuro, colori dal tuo sfondo",
+  alt_scan:"Solco ha riconosciuto un vinile e lo ha aggiunto alla collezione",
+  alt_cd:"Un CD sul piatto, con il display della traccia",
+  alt_dark:"La pagina di un vinile con il tema scuro",
+  priv_sub:"La collezione sta sul telefono e nel suo backup Android. Solco non ha account, pubblicità né un suo server.",
+  p1_t:"Solo quello che serve",
+  p1_p:'Su internet manda solo i codici a barre e i nomi che cerchi, a <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a>, e chiede le copertine al <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a>.',
+  p2_t:"La fotocamera resta tua",
+  p2_p:"Le immagini della fotocamera non vengono salvate né inviate: le legge sul telefono ML Kit di Google, che può mandare a Google statistiche d'uso.",
+  p3_t:"Controllo aggiornamenti, se vuoi",
+  p3_p:"Una volta al giorno chiede a GitHub se è uscita una versione nuova: puoi spegnerlo nelle impostazioni.",
+  p4_t:"Sul tuo telefono",
+  p4_p:"Niente account da creare, niente pubblicità, niente server di Solco: i tuoi dischi sono tuoi.",
+  cta_title:"In arrivo",
+  cta_p:"Solco non è ancora uscita e non c'è una versione da scaricare dal Play Store. Serve un telefono con Android 8 o più recente. Seguila su GitHub per sapere quando arriva.",
+  foot_tag:"La tua collezione di vinili e CD, un codice a barre alla volta.",
+  foot_note:"Grazie a MusicBrainz, l'enciclopedia libera della musica, e al Cover Art Archive per le copertine, che appartengono ai rispettivi titolari. Gli album in questa pagina sono inventati, copertine comprese."
+},
+en: {
+  title:"Solco — Your vinyl and CD collection",
+  nav_how:"How it works", nav_tt:"Turntable", nav_shelf:"Shelf",
+  badge:"Coming soon · Android 8 or newer",
+  h1:'Your vinyl and CD collection, <em>one barcode at a time.</em>',
+  lead:"Point the camera at the barcode: Solco figures out which album it is and whether it's a vinyl or a CD, finds the cover and the tracks, and puts it on your shelf. Then you tap it, and the record starts spinning.",
+  cta_github:"Follow it on GitHub", cta_github2:"Follow it on GitHub", cta_how:"See how it works",
+  hero_note:"It isn't out yet: nothing to download for now, but you can follow its development.",
+  how_title:"Just scan it",
+  how_sub:"Nothing to pick and nothing to type: the recognised record goes straight into your collection, and you can move on to the next one.",
+  step1_t:"Point at the barcode", step1_p:"Aim the camera at the record's barcode. Camera images stay on your phone: they are never saved or sent.",
+  step2_t:"Solco recognises it", step2_p:"It works out on its own whether it's a vinyl or a CD, and finds the cover, tracks, label, year and catalogue number.",
+  step3_t:"Onto your shelf", step3_p:"The record joins your collection, cover first with the disc peeking out. Ready for the next one.",
+  feat_title:"What it can do", feat_sub:"Small, polished, and made for people who really keep records on a shelf.",
+  f1_t:"Vinyl or CD? It just knows",
+  f1_a:'If two editions share the <b>same barcode</b>, it asks which one is yours.',
+  f1_b:"If you already own the record, <b>it tells you</b> instead of adding it twice.",
+  f2_t:"No barcode? No problem",
+  f2_p:"Search for the album by name, or add it by hand: records without a barcode get a place on the shelf too.",
+  f3_t:"Material You",
+  f3_p:"The colours come from your wallpaper, in light and dark. The app looks made for your phone, because it is.",
+  f4_t:"Works offline too",
+  f4_p:"Your collection stays on your phone and opens anywhere: in the cellar, at a record fair, on a plane.",
+  f5_t:"Gentle updates",
+  f5_p:"When a new version comes out you only get a notification: the app never downloads or installs anything by itself.",
+  f6_t:"In Italian and English",
+  f6_p:"The whole app in two languages, just like this site: try the IT / EN switch at the top.",
+  tt_title:"A real turntable",
+  tt_sub:"Every album has its own record, with the cover on the label. The grooves follow the track lengths: tap a song and the needle moves right there. Flip to side B and the vinyl turns over. CDs get their printed surface, their reflections and a display with the track number.",
+  tt_try:"Try it here: press play and tap a track.",
+  tt_now:"Luce di marzo · Viola Sarti · 12″ vinyl · 1974",
+  shelf_title:"Your shelf",
+  shelf_sub:"Records peek out of their covers, black or silver: tell vinyl and CDs apart at a glance. Filter by format, search, sort by artist, title, year or recently added.",
+  flt_all:"All", flt_vinyl:"Vinyl", fmt_vinyl:"Vinyl", fmt_cd:"CD",
+  shelf_note:"The albums shown on this page are made up, covers included.",
+  shots_title:"Inside the app", shots_sub:"Real screenshots, drawn by the app itself.",
+  shot1:"Recognised and added, ready for the next one",
+  shot2:"The CD on the platter, with the track display",
+  shot3:"Dark theme, colours from your wallpaper",
+  alt_scan:"Solco recognised a vinyl record and added it to the collection",
+  alt_cd:"A CD on the platter, with the track display",
+  alt_dark:"A vinyl record page in the dark theme",
+  priv_sub:"Your collection lives on your phone and in its Android backup. Solco has no accounts, no ads and no server of its own.",
+  p1_t:"Only what's needed",
+  p1_p:'Online it sends only the barcodes and names you search for, to <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a>, and asks the <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a> for covers.',
+  p2_t:"Your camera stays yours",
+  p2_p:"Camera images are never saved or sent: Google's ML Kit reads them on your phone, and it may send usage statistics to Google.",
+  p3_t:"Update checks, if you want",
+  p3_p:"Once a day it asks GitHub whether a new version is out: you can turn that off in settings.",
+  p4_t:"On your phone",
+  p4_p:"No account to create, no ads, no Solco server: your records are yours.",
+  cta_title:"Coming soon",
+  cta_p:"Solco isn't out yet and there's no version to download from the Play Store. You'll need a phone with Android 8 or newer. Follow it on GitHub to know when it lands.",
+  foot_tag:"Your vinyl and CD collection, one barcode at a time.",
+  foot_note:"Thanks to MusicBrainz, the free music encyclopedia, and to the Cover Art Archive for the covers, which belong to their respective owners. The albums on this page are made up, covers included."
+}
+};
+
+var ALBUMS = [
+  {cover:"luce",     title:"Luce di marzo",   artist:"Viola Sarti",   fmt:"vinyl"},
+  {cover:"night",    title:"Nightshift Radio",artist:"The Lanterns",  fmt:"cd"},
+  {cover:"auto",     title:"Autostrada 9",    artist:"Neon Casello",  fmt:"vinyl"},
+  {cover:"tides",    title:"Paper Tides",     artist:"Halden",        fmt:"vinyl"},
+  {cover:"domenica", title:"Domenica lenta",  artist:"Trio Ferrante", fmt:"cd"},
+  {cover:"garden",   title:"Static Garden",   artist:"Moth Parade",   fmt:"vinyl"},
+  {cover:"orbit",    title:"Low Orbit",       artist:"Ada Verne",     fmt:"cd"},
+  {cover:"stanze",   title:"Quattro stanze",  artist:"Quartetto Alba",fmt:"vinyl"}
+];
+var TRACKS = [
+  {no:"A1", title:"Finestre a est",   dur:"3:34", arm:-6},
+  {no:"A2", title:"Il tram delle sette", dur:"3:07", arm:4},
+  {no:"A3", title:"Luce di marzo",    dur:"5:26", arm:13},
+  {no:"A4", title:"Panni stesi",      dur:"2:38", arm:21}
+];
+var lang = "it", filter = "all", currentTrack = 0, playing = false;
+
+function renderShelf(){
+  var box = document.getElementById("shelf"), html = "";
+  ALBUMS.forEach(function(a, i){
+    var hide = (filter !== "all" && a.fmt !== filter) ? " hide" : "";
+    var tilt = (i % 2 === 0) ? -1.2 : 1.2;
+    html += '<article class="album rise' + (a.fmt === "cd" ? " cd" : "") + hide + '" style="--tilt:' + tilt + 'deg">'
+      + '<div class="cover-wrap"><div class="peek"></div>'
+      + '<img class="cover" src="https://raw.githubusercontent.com/andreche42/solco/main/docs/images/covers/' + a.cover + '.jpg" alt="' + a.title + ' — ' + a.artist + '" loading="lazy"></div>'
+      + "<b>" + a.title + "</b><span>" + a.artist + "</span><br>"
+      + '<span class="fmt">' + (a.fmt === "cd" ? STR[lang].fmt_cd : STR[lang].fmt_vinyl) + "</span></article>";
+  });
+  box.innerHTML = html;
+  observeRise(box);
+}
+function renderTracks(){
+  var box = document.getElementById("tracks"), html = "";
+  TRACKS.forEach(function(t, i){
+    html += '<li><button type="button" data-track="' + i + '"' + (i === currentTrack ? ' class="on"' : "") + ">"
+      + '<span class="no">' + t.no + "</span><span>" + t.title + '</span><span class="dur">' + t.dur + "</span></button></li>";
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ selectTrack(parseInt(b.dataset.track, 10), true); });
+  });
+}
+function selectTrack(i, startPlaying){
+  currentTrack = i;
+  document.getElementById("arm").style.setProperty("--arm", TRACKS[i].arm + "deg");
+  document.getElementById("nowTitle").textContent = TRACKS[i].title;
+  renderTracks();
+  if (startPlaying) setPlaying(true);
+}
+function setPlaying(on){
+  playing = on;
+  document.getElementById("disc").classList.toggle("spinning", on);
+  document.getElementById("playIcon").innerHTML = on
+    ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'
+    : '<path d="M7 4.5v15l13-7.5Z"/>';
+  if (!on) document.getElementById("arm").style.setProperty("--arm", "-32deg");
+  else document.getElementById("arm").style.setProperty("--arm", TRACKS[currentTrack].arm + "deg");
+}
+document.getElementById("playBtn").addEventListener("click", function(){ setPlaying(!playing); });
+
+document.querySelectorAll("[data-filter]").forEach(function(b){
+  b.addEventListener("click", function(){
+    filter = b.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(function(x){ x.classList.toggle("on", x === b); });
+    renderShelf();
+  });
+});
+
+function setLang(next){
+  lang = next;
+  document.documentElement.lang = next;
+  document.title = STR[next].title;
+  document.getElementById("lang-it").classList.toggle("on", next === "it");
+  document.getElementById("lang-en").classList.toggle("on", next === "en");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var v = STR[next][el.dataset.i18n]; if (v != null) el.textContent = v;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+    var v = STR[next][el.dataset.i18nHtml]; if (v != null) el.innerHTML = v;
+  });
+  document.querySelectorAll("[data-shot]").forEach(function(img){
+    img.src = "https://raw.githubusercontent.com/andreche42/solco/main/docs/images/" + next + "/" + img.dataset.shot + ".webp";
+  });
+  document.querySelectorAll("[data-alt]").forEach(function(img){
+    var v = STR[next][img.dataset.alt]; if (v != null) img.alt = v;
+  });
+  renderShelf();
+}
+document.getElementById("lang-it").addEventListener("click", function(){ setLang("it"); });
+document.getElementById("lang-en").addEventListener("click", function(){ setLang("en"); });
+
+var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  });
+}, {threshold:.12}) : null;
+function observeRise(scope){
+  (scope || document).querySelectorAll(".rise:not(.in)").forEach(function(el){
+    if (io) io.observe(el); else el.classList.add("in");
+  });
+}
+renderTracks();
+setLang("it");
+observeRise(document);
+</script>
 </body>
 </html>
