@@ -8,9 +8,6 @@
 
     <!-- To say that a new version is out. The app doesn't download or install it: see Updates.kt. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Android asks for these two to look once a day, with a connection, also after a restart. -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Discs can also be added by name, so a camera isn't a must. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
@@ -35,10 +32,5 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".UpdateJob"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

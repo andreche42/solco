@@ -1,5 +1,7 @@
 package io.github.andreche42.solco.ui
 
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -15,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -23,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,9 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +70,7 @@ fun DiscScreen(id: Long, onBack: () -> Unit) {
     // Kept while leaving, when the disc is already gone from the collection.
     var last by remember { mutableStateOf<Album?>(null) }
     LaunchedEffect(album) { album?.let { last = it } }
+    val player = rememberPreviewPlayer()
     (album ?: last)?.let { shown ->
         DiscContent(
             shown,
@@ -69,6 +78,9 @@ fun DiscScreen(id: Long, onBack: () -> Unit) {
             onBack = onBack,
             onFormat = { scope.launch { app.collection.setFormat(id, it) } },
             onRemove = { removed.remove(shown); onBack() },
+            listening = player.listening,
+            progress = { player.progress },
+            onListen = { track -> if (track == null) player.stop() else player.play(shown, track) },
         )
     }
 }
@@ -80,6 +92,9 @@ fun DiscContent(
     onBack: () -> Unit,
     onFormat: (Format) -> Unit,
     onRemove: () -> Unit,
+    listening: Listening? = null,
+    progress: () -> Float = { 0f },
+    onListen: (Track?) -> Unit = {},
 ) {
     val disc = album.disc
     val sides = remember(album) { album.sides() }
@@ -105,7 +120,7 @@ fun DiscContent(
                         track = track,
                         trackNumber = side?.tracks?.getOrNull(track)?.number ?: "1",
                         spinning = spinning,
-                        onSpin = { spinning = it },
+                        onSpin = { spinning = it; if (!it) onListen(null) },
                     )
                 }
                 item(key = "title") { Heading(album, covers) }
@@ -118,7 +133,7 @@ fun DiscContent(
                             sides.forEachIndexed { index, it ->
                                 FilterChip(
                                     index == sideIndex,
-                                    { sideIndex = index; track = 0 },
+                                    { sideIndex = index; track = 0; onListen(null) },
                                     {
                                         Text(
                                             if (it.letter != null) stringResource(R.string.side, it.letter)
@@ -141,9 +156,11 @@ fun DiscContent(
                     }
                 } else {
                     itemsIndexed(side.tracks, key = { _, it -> it.id }) { index, it ->
-                        TrackRow(it, index, side.tracks.size, spinning && index == track, index == track) {
+                        val heard = listening?.takeIf { asked -> asked.trackId == it.id }
+                        TrackRow(it, index, side.tracks.size, spinning && index == track, index == track, heard, progress) {
                             track = index
                             spinning = true
+                            onListen(it.takeUnless { heard?.active == true })
                         }
                     }
                 }
@@ -184,7 +201,16 @@ private fun Heading(album: Album, covers: List<Any>) {
 }
 
 @Composable
-private fun TrackRow(track: Track, index: Int, count: Int, playing: Boolean, chosen: Boolean, onClick: () -> Unit) {
+private fun TrackRow(
+    track: Track,
+    index: Int,
+    count: Int,
+    playing: Boolean,
+    chosen: Boolean,
+    listening: Listening?,
+    progress: () -> Float,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val (big, small) = 24.dp to 6.dp
     Surface(
@@ -197,21 +223,67 @@ private fun TrackRow(track: Track, index: Int, count: Int, playing: Boolean, cho
         color = if (playing) colors.secondaryContainer else colors.surfaceContainer,
         contentColor = if (playing) colors.onSecondaryContainer else colors.onSurface,
     ) {
-        Row(
-            Modifier.padding(horizontal = 18.dp, vertical = 15.dp),
-            Arrangement.spacedBy(14.dp),
-            Alignment.CenterVertically,
-        ) {
-            Text(
-                track.number,
-                Modifier.widthIn(min = 26.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (playing) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            )
-            Text(track.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            track.lengthMs?.let {
-                Text(formatLength(it), style = MaterialTheme.typography.bodyMedium, color = muted(playing))
+        val filled = colors.onSecondaryContainer.copy(alpha = 0.12f)
+        Column(Modifier.drawBehind { if (listening?.active == true) drawRect(filled, size = size.copy(width = size.width * progress())) }) {
+            Row(
+                Modifier.padding(start = 18.dp, end = 14.dp).heightIn(min = 54.dp).padding(vertical = 10.dp),
+                Arrangement.spacedBy(14.dp),
+                Alignment.CenterVertically,
+            ) {
+                Text(
+                    track.number,
+                    Modifier.widthIn(min = 26.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = muted(playing),
+                )
+                Text(track.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                track.lengthMs?.let {
+                    Text(formatLength(it), style = MaterialTheme.typography.bodyMedium, color = muted(playing))
+                }
+                Box(Modifier.size(24.dp), Alignment.Center) {
+                    if (listening?.phase == Listening.Phase.LOADING) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.onSecondaryContainer)
+                    } else {
+                        val on = listening?.active == true
+                        Icon(
+                            painterResource(if (on) R.drawable.ic_pause else R.drawable.ic_play),
+                            stringResource(if (on) R.string.preview_stop else R.string.preview_play),
+                            tint = muted(playing),
+                        )
+                    }
+                }
             }
+            AnimatedVisibility(listening != null && listening.phase != Listening.Phase.LOADING) {
+                PreviewNote(listening)
+            }
+        }
+    }
+}
+
+/** Whose the preview is, with the way to the whole song. Or why there is none. */
+@Composable
+private fun PreviewNote(listening: Listening?) {
+    // Kept while the note folds away.
+    var shown by remember { mutableStateOf(listening) }
+    if (listening != null) shown = listening
+    val context = LocalContext.current
+    Row(
+        Modifier.fillMaxWidth().padding(start = 58.dp, end = 6.dp).heightIn(min = 40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(
+                when (shown?.phase) {
+                    Listening.Phase.NONE -> R.string.preview_none
+                    Listening.Phase.FAILED -> R.string.preview_failed
+                    else -> R.string.preview_credit
+                },
+            ),
+            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodySmall,
+        )
+        shown?.page?.let { page ->
+            TextButton({ context.open(Intent.ACTION_VIEW, page) }) { Text(stringResource(R.string.preview_page)) }
         }
     }
 }

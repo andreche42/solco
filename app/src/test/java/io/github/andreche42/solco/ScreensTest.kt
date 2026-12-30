@@ -34,6 +34,7 @@ import io.github.andreche42.solco.data.grooves
 import io.github.andreche42.solco.data.sides
 import io.github.andreche42.solco.ui.DiscContent
 import io.github.andreche42.solco.ui.HomeContent
+import io.github.andreche42.solco.ui.Listening
 import io.github.andreche42.solco.ui.Notice
 import io.github.andreche42.solco.ui.Scan
 import io.github.andreche42.solco.ui.ScanContent
@@ -130,6 +131,11 @@ class ScreensTest {
     }
     private val cdAlbum = Album(discs[1], album.tracks.mapIndexed { i, it -> it.copy(number = "${i + 1}") })
     @Test fun cd() = disc("cd", cdAlbum)
+    @Test fun preview() = preview("preview", Listening.Phase.PLAYING)
+    @Test fun previewMissing() = preview("preview-none", Listening.Phase.NONE)
+    private fun preview(name: String, phase: Listening.Phase) = shoot(name) {
+        DiscContent(album, covers(album.disc), {}, {}, {}, Listening(1, phase, "https://music.apple.com".takeIf { phase == Listening.Phase.PLAYING }), { 0.4f })
+    }
     // For the README in English.
     @Test @Config(qualifiers = ENGLISH) fun englishHome() = home("en/home")
     @Test @Config(qualifiers = ENGLISH) fun englishVinyl() = disc("en/vinyl", album)

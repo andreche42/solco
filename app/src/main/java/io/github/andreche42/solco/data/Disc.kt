@@ -73,6 +73,10 @@ abstract class DiscDao {
     @Query("SELECT * FROM discs WHERE id = :id")
     abstract fun album(id: Long): Flow<Album?>
 
+    @Transaction
+    @Query("SELECT * FROM discs ORDER BY addedAt, id")
+    abstract suspend fun albums(): List<Album>
+
     @Query("SELECT * FROM discs WHERE releaseId = :releaseId LIMIT 1")
     abstract suspend fun byRelease(releaseId: String): Disc?
 
@@ -97,6 +101,10 @@ abstract class DiscDao {
         insert(album.tracks.map { it.copy(id = 0, discId = id) })
         return id
     }
+
+    /** All of them or, if something goes wrong, none. */
+    @Transaction
+    open suspend fun addAll(albums: List<Album>) = albums.forEach { add(it) }
 }
 
 @Database(entities = [Disc::class, Track::class], version = 1)

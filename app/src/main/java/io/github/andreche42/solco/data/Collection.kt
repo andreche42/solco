@@ -28,6 +28,24 @@ class Collection(
         return disc.copy(id = id).also(::fetchCover)
     }
 
+    /** The whole collection, tracks included. */
+    suspend fun albums(): List<Album> = dao.albums()
+
+    /**
+     * Adds the discs that aren't here yet, each with the day it was first added.
+     *
+     * @return how many were added, and how many were already here
+     */
+    suspend fun addAll(albums: List<Album>): Pair<Int, Int> {
+        val known = dao.albums().map { key(it.disc) }.toMutableSet()
+        val new = albums.filter { known.add(key(it.disc)) }
+        dao.addAll(new.map { if (it.disc.addedAt > 0) it else it.copy(disc = it.disc.copy(addedAt = clock())) })
+        scope.launch { tidyCovers() }
+        return new.size to albums.size - new.size
+    }
+
+    private fun key(disc: Disc): Any = disc.releaseId ?: listOf(disc.title, disc.artist, disc.format, disc.barcode)
+
     /** @return what was removed, for [restore] */
     suspend fun remove(id: Long): Album? = dao.album(id).first().also { dao.delete(id) }
 

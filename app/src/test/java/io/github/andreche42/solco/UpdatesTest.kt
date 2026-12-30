@@ -3,7 +3,9 @@ package io.github.andreche42.solco
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
+import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import io.github.andreche42.solco.data.Updates
@@ -77,12 +79,25 @@ class UpdatesTest {
         assertEquals("99.0.0", news.available.value)
     }
 
-    @Test fun canBeTurnedOff() {
-        val scheduler = app.getSystemService(JobScheduler::class.java)
-        news.schedule()
-        assertEquals(1, scheduler.allPendingJobs.size)
+    @Test fun looksWhenOpened_unlessTurnedOff() = runBlocking {
         news.turn(false)
+        news.opened()
+        assertEquals(0, server.requestCount)
+        news.turn(true)
+        server.enqueue(MockResponse(body = """{"tag_name":"v99.0.0"}"""))
+        news.opened()
+        news.opened() // the phone was only turned
+        assertEquals(1, server.requestCount)
+        assertEquals("99.0.0", news.available.value)
+    }
+
+    @Test fun nothingRunsWhileClosed() {
+        val scheduler = app.getSystemService(JobScheduler::class.java)
+        scheduler.schedule(JobInfo.Builder(1, ComponentName(app, "Old")).setPeriodic(24 * 3_600_000L).build())
+        news.forgetDailyLook()
         assertEquals(0, scheduler.allPendingJobs.size)
+        assertEquals(0, app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_SERVICES).services.orEmpty()
+            .count { it.name.startsWith("io.github.andreche42") })
     }
 
     /** Play Protect takes apps that can install others for harmful ones. */

@@ -54,6 +54,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
                 UpdateSetting()
+                BackupSetting()
                 Paragraph(stringResource(R.string.data_title), stringResource(R.string.data_detail)) {
                     TextButton({ context.open(Intent.ACTION_VIEW, "https://musicbrainz.org") }) {
                         Text(stringResource(R.string.data_open))
@@ -73,7 +74,7 @@ fun SettingsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun Paragraph(title: String, detail: String, action: @Composable () -> Unit = {}) {
+fun Paragraph(title: String, detail: String, action: @Composable () -> Unit = {}) {
     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().padding(22.dp), Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)

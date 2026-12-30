@@ -85,7 +85,7 @@
     <string name="language_detail">Si cambia dalle impostazioni di Android.</string>
     <string name="updates">Aggiornamenti</string>
     <string name="updates_on">Avvisami quando esce una versione nuova</string>
-    <string name="updates_detail">Solco lo chiede a GitHub una volta al giorno e ti manda una notifica. L\'aggiornamento lo scarichi tu, quando vuoi.</string>
+    <string name="updates_detail">Solco lo chiede a GitHub ogni volta che lo apri e ti manda una notifica. Da chiuso non controlla niente. L\'aggiornamento lo scarichi tu, quando vuoi.</string>
     <string name="updates_ask">Vuoi sapere quando esce una versione nuova?</string>
     <string name="updates_yes">Avvisami</string>
     <string name="updates_no">No, grazie</string>
@@ -96,9 +96,37 @@
     <string name="update_open">Apri la pagina</string>
 
     <string name="data_title">Da dove arrivano gli album</string>
-    <string name="data_detail">Titoli e tracce sono di MusicBrainz, un\'enciclopedia libera della musica. Le copertine sono del Cover Art Archive e appartengono ai rispettivi titolari.</string>
+    <string name="data_detail">Titoli e tracce sono di MusicBrainz, un\'enciclopedia libera della musica. Le copertine sono del Cover Art Archive e appartengono ai rispettivi titolari. Le anteprime delle canzoni arrivano da Apple.</string>
     <string name="data_open">Apri MusicBrainz</string>
     <string name="privacy_title">La collezione resta tua</string>
-    <string name="privacy_detail">È salvata su questo telefono e nel suo backup Android. Solco invia solo i codici a barre e i nomi che cerchi, e chiede a GitHub se c\'è una versione nuova. Il lettore di codici è ML Kit di Google, che legge sul telefono e può inviare a Google statistiche d\'uso.</string>
+    <string name="privacy_detail">È salvata su questo telefono e nel suo backup Android. Solco invia solo i codici a barre e i nomi che cerchi, anche ad Apple quando ascolti un\'anteprima, e chiede a GitHub se c\'è una versione nuova. Il lettore di codici è ML Kit di Google, che legge sul telefono e può inviare a Google statistiche d\'uso.</string>
     <string name="version">Solco %1$s</string>
+
+    <string name="preview_play">Ascolta un\'anteprima</string>
+    <string name="preview_stop">Ferma l\'anteprima</string>
+    <string name="preview_credit">Anteprima gentilmente offerta da iTunes</string>
+    <string name="preview_none">Nessuna anteprima per questa canzone</string>
+    <string name="preview_failed">L\'anteprima non è partita. Tocca per riprovare.</string>
+    <string name="backup_title">La collezione in un file</string>
+    <string name="backup_detail">Esportala per tenerne una copia o portarla su un altro telefono. Quando importi si aggiungono i dischi che non hai ancora, e non se ne perde nessuno.</string>
+    <string name="export_file">Esporta</string>
+    <string name="import_file">Importa</string>
+    <string name="export_failed">Non è stato possibile salvare il file.</string>
+    <string name="import_failed">Non è una collezione esportata da Solco, oppure il file non si legge.</string>
+    <string name="imported_none">Hai già tutti i dischi di questo file.</string>
+    <plurals name="exported">
+        <item quantity="one">%d disco esportato.</item>
+        <item quantity="many">%d dischi esportati.</item>
+        <item quantity="other">%d dischi esportati.</item>
+    </plurals>
+    <plurals name="imported">
+        <item quantity="one">%d disco aggiunto.</item>
+        <item quantity="many">%d dischi aggiunti.</item>
+        <item quantity="other">%d dischi aggiunti.</item>
+    </plurals>
+    <plurals name="import_had">
+        <item quantity="one">%d ce l\'avevi già.</item>
+        <item quantity="many">%d li avevi già.</item>
+        <item quantity="other">%d li avevi già.</item>
+    </plurals>
 </resources>

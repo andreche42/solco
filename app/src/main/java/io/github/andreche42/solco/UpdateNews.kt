@@ -5,32 +5,30 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.job.JobInfo
-import android.app.job.JobParameters
 import android.app.job.JobScheduler
-import android.app.job.JobService
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import io.github.andreche42.solco.data.Updates
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
-/** When a newer version is out, a notification says so, once. Getting it is up to the owner; see [Updates]. */
+/**
+ * When a newer version is out, a notification says so, once. Getting it is up to the owner; see [Updates].
+ *
+ * It looks only while the app is open: closed, Solco does nothing at all.
+ */
 class UpdateNews(private val context: Context, private val updates: Updates) {
     private val preferences = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
     private val current = BuildConfig.VERSION_NAME
+    private var lastLook: Long? = null
 
     /** The Play Store looks after the apps that come from it. */
     val offered = !fromPlayStore()
@@ -49,7 +47,6 @@ class UpdateNews(private val context: Context, private val updates: Updates) {
     fun turn(on: Boolean) {
         preferences.edit { putBoolean("on", on) }
         mutableOn.value = on
-        schedule()
     }
 
     fun asked() {
@@ -60,21 +57,20 @@ class UpdateNews(private val context: Context, private val updates: Updates) {
     fun mayNotify() = Build.VERSION.SDK_INT < 33 ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    /** Looks once a day, at a time that Android chooses. */
-    fun schedule() {
-        val scheduler = context.getSystemService(JobScheduler::class.java)
-        if (!on.value) {
-            scheduler.cancel(JOB)
-        } else if (scheduler.getPendingJob(JOB) == null) {
-            scheduler.schedule(
-                JobInfo.Builder(JOB, ComponentName(context, UpdateJob::class.java))
-                    .setPeriodic(TimeUnit.DAYS.toMillis(1))
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setPersisted(true)
-                    .build(),
-            )
+    /** Looks when the app is opened, but not again at every turn of the phone. */
+    suspend fun opened() {
+        val now = SystemClock.elapsedRealtime()
+        if (!on.value || lastLook?.let { now - it < PAUSE } == true) return
+        lastLook = now
+        try {
+            look()
+        } catch (e: IOException) {
+            Log.i("Solco", "No update check now: ${e.message}") // there will be another time
         }
     }
+
+    /** Solco 0.1.0 also looked once a day while closed, and Android would remember that. */
+    fun forgetDailyLook() = context.getSystemService(JobScheduler::class.java).cancelAll()
 
     suspend fun look() {
         val version = updates.newerThan(current)
@@ -95,7 +91,7 @@ class UpdateNews(private val context: Context, private val updates: Updates) {
             context, 0, Intent(Intent.ACTION_VIEW, Updates.PAGE.toUri()), PendingIntent.FLAG_IMMUTABLE,
         )
         manager.notify(
-            JOB,
+            NOTIFICATION,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_album)
                 .setContentTitle(context.getString(R.string.update_title, version))
@@ -121,28 +117,8 @@ class UpdateNews(private val context: Context, private val updates: Updates) {
     }
 
     private companion object {
-        const val JOB = 1
+        const val NOTIFICATION = 1
+        val PAUSE = TimeUnit.MINUTES.toMillis(1)
         const val CHANNEL = "updates"
-    }
-}
-
-class UpdateJob : JobService() {
-    private var work: Job? = null
-
-    override fun onStartJob(parameters: JobParameters): Boolean {
-        work = CoroutineScope(Dispatchers.Main).launch {
-            try {
-                solco.updateNews.look()
-            } catch (e: IOException) {
-                Log.i("Solco", "No update check now: ${e.message}") // tomorrow is another day
-            }
-            jobFinished(parameters, false)
-        }
-        return true
-    }
-
-    override fun onStopJob(parameters: JobParameters): Boolean {
-        work?.cancel()
-        return false
     }
 }

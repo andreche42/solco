@@ -2,7 +2,7 @@
 import sys
 import time
 
-from device import APP, adb, find, own_log, shoot, start, tap
+from device import APP, adb, find, nodes, own_log, shoot, show, start, tap
 
 
 def look_up(code, answer):
@@ -30,6 +30,24 @@ find('Side A')
 find('Give Life Back to Music')
 time.sleep(4)
 shoot('4-vinyl')
+
+# A preview really plays: Android says that a player of ours has started, and it ends by itself after half a minute.
+tap('Give Life Back to Music')
+find('Stop the preview', 60)
+playing = [line for line in adb('shell', 'dumpsys', 'audio').splitlines() if 'state:started' in line and 'USAGE_MEDIA' in line]
+print(*playing, sep='\n')
+assert playing, 'Silence'
+time.sleep(8)
+shoot('4-preview')
+show('4-preview')
+find('Preview provided courtesy of iTunes')
+find('Side A')
+end = time.time() + 60
+while any(node.get('content-desc') == 'Stop the preview' for node in nodes()):
+    assert time.time() < end, 'The preview never ends'
+    time.sleep(2)
+tap('The Game of Love')
+find('Stop the preview', 60)
 tap('Side B')
 time.sleep(3)
 shoot('5-side-b')
@@ -60,6 +78,27 @@ tap('More')
 tap('Remove from collection')
 find('2 discs')
 tap('Undo')
+find('3 discs')
+
+# Out to a file and back in: only the disc that was removed is added.
+tap('Settings')
+tap('Export')
+tap('SAVE|Save', 40)
+find('3 discs exported.')
+tap('Back')
+tap('La voce del padrone')
+tap('More')
+tap('Remove from collection')
+find('2 discs')
+tap('Settings')
+tap('Import')
+time.sleep(3)
+shoot('9-files')
+tap(r'solco-.*\.json', 40)
+find(r'1 disc added\. You already had 2\.')
+shoot('10-imported')
+show('10-imported')
+tap('Back')
 find('3 discs')
 
 if 'FATAL EXCEPTION' in own_log():

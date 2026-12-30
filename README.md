@@ -50,6 +50,7 @@ Nothing to pick and nothing to type: a recognized disc goes straight into the co
 Every album has its own disc, with the cover on the label.
 
 - The **grooves** follow the length of the tracks: tap a song and the needle moves right there.
+- Tapping a song also plays a **preview** of it, streamed from Apple Music when it's there.
 - Switch to **side B** and the record flips over.
 - **CDs** have their printed face, their reflections and a display with the track number.
 
@@ -68,7 +69,7 @@ Discs peek out of their sleeves, black or silver: you can tell vinyls from CDs a
 
 - Filter by format, search, and sort by artist, title, year or last added.
 - **Material You**: the colors come from your wallpaper, in light and dark.
-- The collection **stays on the phone** and opens without a connection.
+- The collection **stays on the phone** and opens without a connection. **Export** it to a file and **import** it on another phone.
 - When a new version is out you get **just a notification**: the app never downloads or installs anything by itself.
 - In English and Italian.
 
@@ -95,7 +96,7 @@ You need a phone with **Android 8** or later.
 
 The collection is kept on the phone and in its Android backup. Solco has no accounts, no ads and no server of its own.
 
-It sends out only the barcodes and names you look up, to [MusicBrainz](https://musicbrainz.org), and asks the [Cover Art Archive](https://coverartarchive.org) for covers. Once a day it asks GitHub if a new version is out, which you can turn off in the settings. Camera pictures are never saved or sent. Google's [ML Kit](https://developers.google.com/ml-kit) reads them on the phone, and may send Google usage statistics.
+It sends out only the barcodes and names you look up, to [MusicBrainz](https://musicbrainz.org), and asks the [Cover Art Archive](https://coverartarchive.org) for covers. When you play a preview it sends them to Apple too, which streams the music. When you open it, it asks GitHub if a new version is out, which you can turn off in the settings. Camera pictures are never saved or sent. Google's [ML Kit](https://developers.google.com/ml-kit) reads them on the phone, and may send Google usage statistics.
 
 ## 🛠️ Build it yourself
 

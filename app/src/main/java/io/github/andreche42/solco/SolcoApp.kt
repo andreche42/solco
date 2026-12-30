@@ -11,6 +11,7 @@ import coil3.request.crossfade
 import io.github.andreche42.solco.data.Collection
 import io.github.andreche42.solco.data.Covers
 import io.github.andreche42.solco.data.MusicBrainz
+import io.github.andreche42.solco.data.Previews
 import io.github.andreche42.solco.data.SolcoDatabase
 import io.github.andreche42.solco.data.Updates
 import java.io.File
@@ -27,6 +28,7 @@ class SolcoApp : Application(), SingletonImageLoader.Factory {
 
     val covers by lazy { Covers(http, File(filesDir, "covers")) }
     val archive by lazy { MusicBrainz(http) }
+    val previews by lazy { Previews(http) }
     val collection by lazy {
         val database = Room.databaseBuilder(this, SolcoDatabase::class.java, "solco.db").build()
         Collection(database.discs(), covers, scope)
@@ -37,7 +39,7 @@ class SolcoApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         scope.launch { collection.tidyCovers() }
-        updateNews.schedule()
+        updateNews.forgetDailyLook()
     }
 
     override fun newImageLoader(context: PlatformContext) = ImageLoader.Builder(context)

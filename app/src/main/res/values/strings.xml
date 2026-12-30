@@ -85,7 +85,7 @@
     <string name="language_detail">Change it in Android\'s settings.</string>
     <string name="updates">Updates</string>
     <string name="updates_on">Tell me when a new version is out</string>
-    <string name="updates_detail">Solco asks GitHub once a day and sends a notification. You download the update yourself, whenever you like.</string>
+    <string name="updates_detail">Solco asks GitHub when you open it and sends a notification. It never checks while it\'s closed. You download the update yourself, whenever you like.</string>
     <string name="updates_ask">Want to know when a new version is out?</string>
     <string name="updates_yes">Notify me</string>
     <string name="updates_no">No thanks</string>
@@ -96,9 +96,35 @@
     <string name="update_open">Open the page</string>
 
     <string name="data_title">Where the albums come from</string>
-    <string name="data_detail">Titles and tracks are from MusicBrainz, a free encyclopedia of music. Covers are from the Cover Art Archive and belong to their owners.</string>
+    <string name="data_detail">Titles and tracks are from MusicBrainz, a free encyclopedia of music. Covers are from the Cover Art Archive and belong to their owners. Previews of the songs are streamed from Apple.</string>
     <string name="data_open">Open MusicBrainz</string>
     <string name="privacy_title">Your collection stays yours</string>
-    <string name="privacy_detail">It is kept on this phone and in its Android backup. Solco sends out only the barcodes and names you look up, and asks GitHub if there is a new version. The barcode reader is Google\'s ML Kit, which reads on the phone and may send Google usage statistics.</string>
+    <string name="privacy_detail">It is kept on this phone and in its Android backup. Solco sends out only the barcodes and names you look up, also to Apple when you play a preview, and asks GitHub if there is a new version. The barcode reader is Google\'s ML Kit, which reads on the phone and may send Google usage statistics.</string>
     <string name="version">Solco %1$s</string>
+
+    <string name="preview_play">Play a preview</string>
+    <string name="preview_stop">Stop the preview</string>
+    <string name="preview_credit">Preview provided courtesy of iTunes</string>
+    <string name="preview_page" translatable="false">Apple Music</string>
+    <string name="preview_none">No preview for this song</string>
+    <string name="preview_failed">The preview didn\'t start. Tap to try again.</string>
+    <string name="backup_title">Your collection in a file</string>
+    <string name="backup_detail">Export it to keep a copy or take it to another phone. Importing adds the discs you don\'t have yet, and removes none.</string>
+    <string name="export_file">Export</string>
+    <string name="import_file">Import</string>
+    <string name="export_failed">The file couldn\'t be saved.</string>
+    <string name="import_failed">This isn\'t a collection exported from Solco, or it can\'t be read.</string>
+    <string name="imported_none">You already have all the discs in this file.</string>
+    <plurals name="exported">
+        <item quantity="one">%d disc exported.</item>
+        <item quantity="other">%d discs exported.</item>
+    </plurals>
+    <plurals name="imported">
+        <item quantity="one">%d disc added.</item>
+        <item quantity="other">%d discs added.</item>
+    </plurals>
+    <plurals name="import_had">
+        <item quantity="one">You already had %d.</item>
+        <item quantity="other">You already had %d.</item>
+    </plurals>
 </resources>
