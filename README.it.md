@@ -84,10 +84,10 @@ I dischi spuntano dalle copertine, neri o argentati: distingui vinili e CD a col
 
 Serve un telefono con **Android 8** o più recente.
 
-Solco non è ancora uscita: non c'è una versione da scaricare dal Play Store. Puoi compilarla tu, oppure prendere l'APK di prova dall'ultima [build riuscita](https://github.com/andreche42/solco/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess), in fondo alla pagina, dopo aver fatto l'accesso a GitHub.
+**[Scarica l'ultima versione](https://github.com/andreche42/solco/releases/latest)**: prendi l'APK in fondo alla pagina e aprilo dal telefono. Non è sul Play Store. Puoi anche compilarla tu.
 
 > [!NOTE]
-> Gli APK di prova possono non aggiornarsi da uno all'altro. In quel caso bisogna disinstallare quello vecchio, e la collezione si perde.
+> Se avevi un APK di prova, disinstallalo prima: ha una firma diversa, e la sua collezione si perde. Dalla 0.1.0 in poi ogni versione aggiorna quella prima.
 
 ## 🔒 Privacy
 

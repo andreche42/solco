@@ -86,10 +86,10 @@ Discs peek out of their sleeves, black or silver: you can tell vinyls from CDs a
 
 You need a phone with **Android 8** or later.
 
-Solco isn't out yet: there is no version on the Play Store. You can build it yourself, or take the test APK from the last [successful build](https://github.com/andreche42/solco/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess), at the bottom of its page, once signed in to GitHub.
+**[Download the latest version](https://github.com/andreche42/solco/releases/latest)**: take the APK at the bottom of the page and open it on the phone. It isn't on the Play Store. You can also build it yourself.
 
 > [!NOTE]
-> One test APK may not update another. When that happens the old one has to be uninstalled, and the collection is lost.
+> If you had a test APK, uninstall it first: it's signed differently, and its collection is lost. From 0.1.0 on, each version updates the one before.
 
 ## 🔒 Privacy
 
