@@ -78,6 +78,34 @@ jobs:
         if: always()
         with: { name: phone, path: phone, if-no-files-found: ignore }
 
+  by-hand:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get install -y -q ffmpeg > /dev/null
+      - uses: actions/download-artifact@v8
+        with: { name: Solco-apk }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Write a disc by hand on an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
+          script: python3 scripts/by_hand.py Solco.apk by-hand
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: by-hand, path: by-hand, if-no-files-found: ignore }
+
   camera:
     needs: build
     runs-on: ubuntu-latest
@@ -137,7 +165,7 @@ jobs:
   # Only when a person presses "Run workflow" on the Actions page: it prepares a draft release, which that person
   # then publishes. Phones hear of it from there. Without the signing key they couldn't update, so none is made.
   release:
-    needs: [build, phone, camera, play-protect]
+    needs: [build, phone, by-hand, camera, play-protect]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
     runs-on: ubuntu-latest
     permissions:
